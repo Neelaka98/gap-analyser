@@ -1,36 +1,25 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gap analyser
 
-## Getting Started
+Paste a job posting and a CV. The app streams a report of what the posting asks for and which CV bullets cover each requirement. A citation always points at a real bullet, because the page renders bullet text from the CV you pasted and never from the model.
 
-First, run the development server:
+## Run it
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Node 22.12 or later (`.nvmrc` pins 24).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+    pnpm install
+    pnpm dev
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Set `ANTHROPIC_API_KEY` in `.env.local` to run reports locally.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Checks
 
-## Learn More
+    pnpm lint
+    pnpm typecheck
+    pnpm test
+    pnpm e2e
 
-To learn more about Next.js, take a look at the following resources:
+The end-to-end tests mock the analysis route, so they need no API key.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Design
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See `docs/superpowers/specs/2026-11-14-gap-analyser-design.md`.
