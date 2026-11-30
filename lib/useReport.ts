@@ -15,7 +15,9 @@ export function useReport() {
     queryKey: REPORT_KEY,
     queryFn: () => EMPTY_REPORT,
     initialData: EMPTY_REPORT,
-    staleTime: Infinity,
+    // Both avoid Date.now() during render, which cacheComponents rejects at prerender.
+    initialDataUpdatedAt: 0,
+    staleTime: 'static',
   })
   const controller = useRef<AbortController | null>(null)
 
