@@ -5,15 +5,17 @@ import type { Bullet, ErrorCode } from './report'
 export const MODEL = 'claude-opus-5-5'
 
 export class RefusedError extends Error {}
+export class KeyRequiredError extends Error {}
 
 export async function* textDeltas(
   posting: string,
   bullets: Bullet[],
   signal: AbortSignal,
+  apiKey: string,
 ): AsyncGenerator<string> {
-  // Constructed per call: the client throws without ANTHROPIC_API_KEY, and
-  // `next build` imports this module where no key is set.
-  const client = new Anthropic()
+  // The visitor's own key, passed explicitly so the SDK never falls back to
+  // server credentials: this deployment holds none and pays for nothing.
+  const client = new Anthropic({ apiKey })
   const stream = client.beta.messages.stream(
     {
       model: MODEL,
@@ -41,6 +43,8 @@ export async function* textDeltas(
 
 export function toErrorCode(err: unknown, timedOut: boolean): ErrorCode {
   if (timedOut) return 'timeout'
+  if (err instanceof KeyRequiredError) return 'key_required'
+  if (err instanceof Anthropic.AuthenticationError) return 'key_invalid'
   if (err instanceof RefusedError) return 'refused'
   if (err instanceof Anthropic.RateLimitError) return 'rate_limited'
   return 'upstream_error'

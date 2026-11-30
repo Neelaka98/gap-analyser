@@ -1,0 +1,12 @@
+[
+  {
+    "id": "product-designer",
+    "title": "Product designer",
+    "text": "Product designer, B2B software\n\nWe build ordering and quoting software for wholesale suppliers, and we are hiring a product designer to join a team of six engineers and one product manager.\n\nWhat you will do\nYou will own the design of new features from early research to shipped screens, working closely with engineers every day. You will run usability tests with our customers, keep our design system healthy, and help the team decide what to build next.\n\nRequirements\n- 3+ years designing web products\n- Strong Figma skills for interface design and prototyping\n- Experience building and maintaining a design system\n- User research and usability testing with real customers\n- Accessible design to WCAG 2.1 AA\n- Information architecture for complex products\n- Mobile app design for iOS and Android\n- Comfortable working closely with engineers\n\nNice to have\n- You use data and experiments to guide design decisions\n- Motion and interaction design\n- Working knowledge of HTML and CSS\n- Experience with B2B SaaS products\n\nYou will also facilitate workshops with stakeholders across sales and support. This role is remote within our time zone, with a visit to the office twice a year."
+  },
+  {
+    "id": "front-end-engineer",
+    "title": "Front-end engineer",
+    "text": "Front-end engineer\n\nOur product team builds a customer portal used by thousands of small businesses every day. We are looking for a front-end engineer who cares about accessible, fast interfaces.\n\nWhat you will work on\nYou will build new features in our React and Next.js app, review pull requests, and work with designers in Figma to turn their designs into components. Our team uses AI-assisted coding tools and you will be encouraged to as well.\n\nMust have\n- React and TypeScript in production\n- Next.js\n- Semantic HTML and modern CSS\n- Responsive, cross-browser interfaces\n- Web accessibility (WCAG)\n- Unit and integration testing with Jest or Vitest\n- Experience consuming REST APIs\n- Git and code review\n\nNice to have\n- Web performance and Core Web Vitals\n- CI/CD pipelines\n- Tailwind CSS\n- Collaborating with designers in Figma\n\nWe offer flexible hours, a learning budget and a hybrid setup with two office days a week. Applicants need the right to work in the country where the office is based."
+  }
+]

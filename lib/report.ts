@@ -28,7 +28,15 @@ const modelRowSchema = z.strictObject({
 export type ModelRow = z.infer<typeof modelRowSchema>
 export type Row = ModelRow & { id: string }
 
-const ERROR_CODES = ['input_invalid', 'rate_limited', 'refused', 'upstream_error', 'timeout'] as const
+const ERROR_CODES = [
+  'input_invalid',
+  'key_required',
+  'key_invalid',
+  'rate_limited',
+  'refused',
+  'upstream_error',
+  'timeout',
+] as const
 export type ErrorCode = (typeof ERROR_CODES)[number]
 export const isErrorCode = (x: unknown): x is ErrorCode =>
   typeof x === 'string' && (ERROR_CODES as readonly string[]).includes(x)

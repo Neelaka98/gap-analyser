@@ -6,6 +6,8 @@ export type Deltas = (posting: string, bullets: Bullet[], signal: AbortSignal) =
 
 const STATUS: Record<ErrorCode, number> = {
   input_invalid: 400,
+  key_required: 401,
+  key_invalid: 401,
   rate_limited: 429,
   refused: 422,
   upstream_error: 502,

@@ -22,7 +22,7 @@ export function useReport() {
   const controller = useRef<AbortController | null>(null)
 
   const mutation = useMutation({
-    mutationFn: async (input: AnalyseInput) => {
+    mutationFn: async ({ input, apiKey }: { input: AnalyseInput; apiKey?: string }) => {
       controller.current?.abort()
       const current = new AbortController()
       controller.current = current
@@ -31,8 +31,11 @@ export function useReport() {
         rows: [],
         fingerprint: fingerprint(input),
       })
-      await runReport(input, current.signal, (patch) =>
-        queryClient.setQueryData<ReportState>(REPORT_KEY, (state) => patch(state ?? EMPTY_REPORT)),
+      await runReport(
+        input,
+        current.signal,
+        (patch) => queryClient.setQueryData<ReportState>(REPORT_KEY, (state) => patch(state ?? EMPTY_REPORT)),
+        { apiKey },
       )
     },
   })

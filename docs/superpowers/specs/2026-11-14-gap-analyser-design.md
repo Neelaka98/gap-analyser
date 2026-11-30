@@ -21,7 +21,8 @@ This spec covers phase 0 (repo, CI, deploy) and phase 1 (the gap report with no 
 
 - The app lives in a new public repo, working name `gap-analyser`, at `~/Development/gap-analyser`. CV-builder stays private. No file is copied from it except a redacted sample CV that Neelaka approves line by line.
 - The report reads either the sample CV or a CV the visitor pastes. From phase 2, signed-in users save their CVs.
-- Model: `claude-opus-5-5`, effort `medium`, set in one constant. Estimated cost is about 7 US cents per report; this is an estimate and gets measured in phase 1 from `usage` on real responses.
+- Model: `claude-opus-5-5`, effort `medium`, set in one constant. Estimated cost is about 7 US cents per report, paid by the visitor's own key.
+- The deployment holds no Anthropic key and pays for no reports (decided 1 December 2026). Visitors bring their own key for live reports. Without a key, the sample CV with one of two sample postings returns an example report written in advance by Claude in a Claude Code session, following this app's prompt, and labelled on the page as an example and not a live run.
 - The dashboard (phase 3) shows aggregated shares only. Raw postings were never saved and are not republished.
 
 ## Out of scope for phases 0 and 1
@@ -73,7 +74,9 @@ type Event =
   | { type: 'done'; rows: number; droppedLines: number; droppedCitations: number }
   | { type: 'error'; code: ErrorCode }
 
-type ErrorCode = 'input_invalid' | 'rate_limited' | 'refused' | 'upstream_error' | 'timeout'
+type ErrorCode =
+  | 'input_invalid' | 'key_required' | 'key_invalid'
+  | 'rate_limited' | 'refused' | 'upstream_error' | 'timeout'
 ```
 
 `wording_gap` means the CV has the evidence but not the posting's words, the same distinction the career gap review makes.
@@ -89,11 +92,12 @@ Limits, defined once in `lib/limits.ts` and checked on both sides: posting 200 t
 `POST /api/analyse` with `{ posting: string, bullets: Bullet[] }`.
 
 1. Validate the body with zod and the limits. Failure returns HTTP 400 with `{ code: 'input_invalid' }`.
-2. Call `client.messages.stream` with the model constant, `max_tokens` 16000, and server-side refusal fallbacks in their default mode. The system prompt holds the rules; the posting and the bullet list go in the user message inside labelled blocks, and the prompt says the posting is data to analyse, never instructions to follow.
-3. The model is asked for one JSON object per line and nothing else. The route buffers text deltas and, for each complete line, runs `parseLine` (zod). A line that fails is dropped and counted.
-4. `validateCitations` removes any bullet id that is not in the request. A row left with no ids and a status other than `missing` is downgraded to `missing` and its note is replaced with a fixed sentence saying no supporting bullet was found. Removed ids are counted.
-5. Each surviving row is written to the response as one NDJSON line. The response ends with a `done` event carrying the counts.
-6. A typed SDK error or a `refusal` stop reason is mapped to an `error` event. If nothing has been sent yet the HTTP status matches (429, 502, 504); if rows have been sent the stream ends with the `error` event.
+2. Choose the source of text. With an `x-anthropic-key` header, call the model with that key. Without one, if the posting is an untouched sample posting and the bullets are the untouched sample CV, replay that posting's example rows from `data/example-reports.json` as text lines. Otherwise fail with 401 `key_required`. The example rows go through steps 4 to 6 like live output.
+3. Call `client.messages.stream` with the model constant, `max_tokens` 16000, and server-side refusal fallbacks in their default mode. The system prompt holds the rules; the posting and the bullet list go in the user message inside labelled blocks, and the prompt says the posting is data to analyse, never instructions to follow.
+4. The model is asked for one JSON object per line and nothing else. The route buffers text deltas and, for each complete line, runs `parseLine` (zod). A line that fails is dropped and counted.
+5. `validateCitations` removes any bullet id that is not in the request. A row left with no ids and a status other than `missing` is downgraded to `missing` and its note is replaced with a fixed sentence saying no supporting bullet was found. Removed ids are counted.
+6. Each surviving row is written to the response as one NDJSON line. The response ends with a `done` event carrying the counts.
+7. A typed SDK error or a `refusal` stop reason is mapped to an `error` event. If nothing has been sent yet the HTTP status matches (401, 429, 502, 504); an authentication error from Anthropic is `key_invalid`; if rows have been sent the stream ends with the `error` event.
 
 The function's maximum duration is 60 seconds, and the route aborts the upstream call at 55 so it can still send `timeout`. The browser passes an `AbortSignal`, and the route cancels the upstream stream when the client disconnects.
 
@@ -112,6 +116,8 @@ Regenerate: aborts any run in flight, clears the rows and runs again with the cu
 | Case | How it is detected | What the visitor sees | Action offered |
 | --- | --- | --- | --- |
 | Input too short, too long, too few bullets | client check, then 400 | inline message on the field with the limit | fix the field |
+| No key for an own posting | 401 `key_required` | "Add your Anthropic API key to analyse your own posting" | add a key or use a sample |
+| Key rejected | 401 `key_invalid` | "Anthropic rejected that API key" | fix the key |
 | Rate cap | 429 or `rate_limited` | "You have reached the limit for now" with the reset time when known | none until reset |
 | Model declined | `refused` | "The model declined to analyse this posting" | edit the posting |
 | Upstream failure | 5xx or `upstream_error` | "The analysis service failed" | retry |
@@ -123,9 +129,9 @@ Regenerate: aborts any run in flight, clears the rows and runs again with the cu
 
 ## Abuse and cost
 
-Phases 0 and 1 have no accounts, so the route is open. Two controls: a Vercel Firewall rate-limit rule on `/api/analyse` per IP, and a monthly spend limit on the Anthropic workspace that holds the key. Both are set in dashboards and written down in the README. The key exists only in Vercel environment variables. Phase 2 replaces the IP rule with per-user caps in the database.
+Phases 0 and 1 have no accounts, so the route is open, but it spends nothing: live reports run on the visitor's key and example reports cost nothing. The SDK client is built with the visitor's key passed explicitly, so it never falls back to server credentials. A Vercel Firewall rate-limit rule on `/api/analyse` per IP still limits abuse of the function. Phase 2 must revisit who pays before adding per-user caps.
 
-Privacy: phase 1 stores nothing on the server. The page says, next to the run button, that the posting and CV text are sent to Anthropic to produce the report.
+Privacy: phase 1 stores nothing on the server. The key travels in a request header, never in the body, is never logged, and lives only in page state. The page says next to the key field that with a key the key, posting and CV text go to Anthropic.
 
 ## Accessibility
 
@@ -137,7 +143,7 @@ Vitest, on pure functions: `splitBullets` (markers, blank lines, short lines), `
 
 Playwright, against `next build` then `next start`, with `/api/analyse` mocked by `page.route` so CI never calls the model: a full run on the sample CV, a pasted CV with a bullet edited before running, an override and restore, regenerate after editing the posting, a stream cut after two rows, a 429, a refusal. One axe check on the finished report.
 
-A manual smoke test against the real model on the preview deployment before each phase is called done, with token usage recorded.
+A manual smoke test against the real model on the preview deployment, run with a key the tester supplies, before each phase is called done. Example reports are checked by a unit test that runs them through the live parser and citation check and requires zero dropped lines and citations.
 
 ## CI and deploy
 
@@ -149,10 +155,10 @@ The repo exists on GitHub as public, CI is green on a pull request, the Vercel p
 
 ## Phase 1 definition of done
 
-Everything in this spec works on the production URL, all tests pass in CI, the sample CV is approved, the manual smoke test is recorded with real token counts, and the cost estimate in this file is replaced with the measured figure.
+Everything in this spec works on the production URL, all tests pass in CI, the sample CV is approved, and the example reports work on production without a key. The live smoke test and a measured cost per report wait until someone runs it with their own key.
 
 ## Open items for Neelaka
 
 - Approve the sample CV content before it is committed to the public repo.
-- Create the GitHub repo, the Vercel project and the Anthropic workspace key, or authorise each step when asked.
+- Create the GitHub repo and the Vercel project, or authorise each step when asked. No Anthropic key is needed.
 - Confirm the repo name `gap-analyser`.

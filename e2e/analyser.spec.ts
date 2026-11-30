@@ -123,3 +123,38 @@ test('the finished report has no detectable accessibility violations', async ({ 
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations).toEqual([])
 })
+
+test('with no key, the sample CV and a sample posting show the example report from the real route', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Use the sample posting: Product designer' }).click()
+  await page.getByRole('button', { name: 'Use the sample CV' }).click()
+  await page.getByRole('button', { name: 'Analyse' }).click()
+
+  await expect(page.getByRole('table', { name: 'Gap report' }).getByRole('row')).toHaveCount(13)
+  await expect(page.getByText(/Example report, written in advance by Claude/)).toBeVisible()
+  await expect(rowFor(page, 'Information architecture')).toContainText('Wording gap')
+})
+
+test('with no key, an own posting asks for a key from the real route', async ({ page }) => {
+  await fillInputs(page)
+  await page.getByRole('button', { name: 'Analyse' }).click()
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Add your Anthropic API key')
+})
+
+test('a key is sent in a header and the report is not labelled as an example', async ({ page }) => {
+  let key: string | null = null
+  await page.route('**/api/analyse', (route) => {
+    key = route.request().headers()['x-anthropic-key'] ?? null
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/x-ndjson',
+      body: [...ROWS, DONE].map((e) => JSON.stringify(e) + '\n').join(''),
+    })
+  })
+  await fillInputs(page)
+  await page.getByLabel('Anthropic API key (optional)').fill('sk-test')
+  await page.getByRole('button', { name: 'Analyse' }).click()
+  await expect(page.getByRole('table', { name: 'Gap report' }).getByRole('row')).toHaveCount(4)
+  expect(key).toBe('sk-test')
+  await expect(page.getByText(/Example report/)).toHaveCount(0)
+})
