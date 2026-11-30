@@ -1,0 +1,125 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+import { DONE, fillInputs, mockStatus, mockStream, POSTING, rowFor, ROWS } from './fixtures'
+
+test('a full run on the sample CV shows rows with cited bullet text', async ({ page }) => {
+  await mockStream(page, [...ROWS, DONE])
+  await fillInputs(page)
+  const firstBullet = await page.getByLabel('Bullet b1', { exact: true }).inputValue()
+  await page.getByRole('button', { name: 'Analyse' }).click()
+
+  const table = page.getByRole('table', { name: 'Gap report' })
+  await expect(table.getByRole('row')).toHaveCount(4)
+  await expect(rowFor(page, 'Figma')).toContainText(`b1: ${firstBullet}`)
+  await expect(rowFor(page, 'Design systems')).toContainText('Wording gap')
+  await expect(page.getByRole('button', { name: 'Regenerate' })).toBeVisible()
+})
+
+test('a pasted CV can be edited before the run and the edit is what gets cited', async ({ page }) => {
+  await mockStream(page, [...ROWS, DONE])
+  await page.goto('/')
+  await page.getByLabel('Job posting').fill(POSTING)
+  await page.getByLabel('Paste your CV').fill(
+    ['- Designed the checkout flow in Figma', '- Built a token based component library', '- Shipped the booking redesign to production'].join('\n'),
+  )
+  await page.getByRole('button', { name: 'Split into bullets' }).click()
+  await page.getByLabel('Bullet b1', { exact: true }).fill('Designed every screen of the checkout in Figma')
+  await page.getByRole('button', { name: 'Analyse' }).click()
+  await expect(rowFor(page, 'Figma')).toContainText('b1: Designed every screen of the checkout in Figma')
+})
+
+test('input problems are shown with the limit and no request is made', async ({ page }) => {
+  let called = false
+  await page.route('**/api/analyse', (route) => {
+    called = true
+    return route.abort()
+  })
+  await page.goto('/')
+  await page.getByLabel('Job posting').fill('too short')
+  await page.getByRole('button', { name: 'Analyse' }).click()
+  await expect(page.getByText(/at least 200 characters/)).toBeVisible()
+  await expect(page.getByText('Add at least 3 CV bullets.')).toBeVisible()
+  expect(called).toBe(false)
+})
+
+test('a row can be overridden and restored', async ({ page }) => {
+  await mockStream(page, [...ROWS, DONE])
+  await fillInputs(page)
+  await page.getByRole('button', { name: 'Analyse' }).click()
+
+  const row = rowFor(page, 'Usability testing')
+  await row.getByText('Edit row').click()
+  await row.getByLabel('Status').selectOption('covered')
+  await row.getByLabel('Cited bullets').selectOption(['b3'])
+  await expect(row).toContainText('Edited by you')
+  await expect(row).toContainText('Covered')
+
+  await row.getByRole('button', { name: 'Restore' }).click()
+  await expect(row).not.toContainText('Edited by you')
+  await expect(row).toContainText('Missing')
+})
+
+test('editing the posting marks the report stale and regenerate reruns it', async ({ page }) => {
+  await mockStream(page, [...ROWS, DONE])
+  await fillInputs(page)
+  await page.getByRole('button', { name: 'Analyse' }).click()
+  await expect(page.getByRole('table', { name: 'Gap report' })).toBeVisible()
+
+  await page.getByLabel('Job posting').fill(POSTING + ' Experience with motion design is a bonus.')
+  await expect(page.getByText('The inputs changed since this report was made.')).toBeVisible()
+
+  await page.unroute('**/api/analyse')
+  await mockStream(page, [ROWS[0], { ...DONE, rows: 1 }])
+  await page.getByRole('button', { name: 'Regenerate' }).click()
+  await expect(page.getByRole('table', { name: 'Gap report' }).getByRole('row')).toHaveCount(2)
+  await expect(page.getByText('The inputs changed since this report was made.')).toBeHidden()
+})
+
+test('a stream cut after two rows keeps the rows and offers retry', async ({ page }) => {
+  await mockStream(page, ROWS.slice(0, 2))
+  await fillInputs(page)
+  await page.getByRole('button', { name: 'Analyse' }).click()
+
+  const alert = page.getByRole('main').getByRole('alert')
+  await expect(alert).toContainText('The connection dropped after 2 rows.')
+  await expect(alert).toBeFocused()
+  await expect(page.getByRole('table', { name: 'Gap report' }).getByRole('row')).toHaveCount(3)
+
+  await page.unroute('**/api/analyse')
+  await mockStream(page, [...ROWS, DONE])
+  await alert.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.getByRole('table', { name: 'Gap report' }).getByRole('row')).toHaveCount(4)
+  await expect(page.getByRole('main').getByRole('alert')).toBeHidden()
+})
+
+test('a 429 shows the limit message with the wait and no retry button', async ({ page }) => {
+  await mockStatus(page, 429, 'Too Many Requests', { 'retry-after': '120' })
+  await fillInputs(page)
+  await page.getByRole('button', { name: 'Analyse' }).click()
+  const alert = page.getByRole('main').getByRole('alert')
+  await expect(alert).toContainText('You have reached the limit for now. Try again in about 2 minutes.')
+  await expect(alert.getByRole('button', { name: 'Retry' })).toHaveCount(0)
+})
+
+test('a refusal tells the visitor to edit the posting', async ({ page }) => {
+  await mockStatus(page, 422, JSON.stringify({ code: 'refused' }), { 'content-type': 'application/json' })
+  await fillInputs(page)
+  await page.getByRole('button', { name: 'Analyse' }).click()
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('The model declined to analyse this posting.')
+})
+
+test('dropped rows and citations are reported under the table', async ({ page }) => {
+  await mockStream(page, [...ROWS, { ...DONE, droppedLines: 1, droppedCitations: 2 }])
+  await fillInputs(page)
+  await page.getByRole('button', { name: 'Analyse' }).click()
+  await expect(page.getByText('1 rows and 2 citations')).toBeVisible()
+})
+
+test('the finished report has no detectable accessibility violations', async ({ page }) => {
+  await mockStream(page, [...ROWS, DONE])
+  await fillInputs(page)
+  await page.getByRole('button', { name: 'Analyse' }).click()
+  await expect(page.getByRole('table', { name: 'Gap report' })).toBeVisible()
+  const results = await new AxeBuilder({ page }).analyze()
+  expect(results.violations).toEqual([])
+})
