@@ -12,11 +12,15 @@ async function verify(params: URLSearchParams) {
   const type = params.get('type')
   const code = params.get('code')
   const supabase = await createClient()
-  if (tokenHash && TYPES.includes(type as OtpType)) {
-    return !(await supabase.auth.verifyOtp({ token_hash: tokenHash, type: type as OtpType })).error
-  }
-  if (code) return !(await supabase.auth.exchangeCodeForSession(code)).error
-  return false
+  const { error } =
+    tokenHash && TYPES.includes(type as OtpType)
+      ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type: type as OtpType })
+      : code
+        ? await supabase.auth.exchangeCodeForSession(code)
+        : { error: { code: 'no_token', status: 400 } }
+  // The code and status only, never the token or the address, so the Vercel logs show why sign-ins fail.
+  if (error) console.error(JSON.stringify({ event: 'auth_confirm_failed', code: error.code, status: error.status }))
+  return !error
 }
 
 export async function GET(request: NextRequest) {

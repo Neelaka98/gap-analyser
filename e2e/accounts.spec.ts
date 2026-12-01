@@ -17,6 +17,8 @@ async function runAndOpenSavedReport(page: Page) {
   await pasteCv(page)
   await page.getByRole('button', { name: 'Analyse' }).click()
   await page.getByRole('link', { name: 'Saved to My reports' }).click()
+  // The link navigates on the client, so the URL changes after click() returns.
+  await page.waitForURL(/\/reports\/[0-9a-f-]+$/)
 }
 
 test('the header shows the signed-in email', async ({ page, account }) => {
@@ -28,6 +30,7 @@ test('a saved CV survives a reload and can be loaded again', async ({ page, acco
   await pasteCv(page)
   await page.getByLabel('CV title').fill('Design CV')
   await page.getByRole('button', { name: 'Save CV' }).click()
+  await expect(page.getByText('CV saved.')).toBeVisible()
   await page.reload()
   await page.getByLabel('Saved CVs').selectOption({ label: 'Design CV' })
   await expect(page.getByLabel('Bullet b1', { exact: true })).toHaveValue(CV[0])
@@ -43,6 +46,7 @@ test('a finished report is saved, keeps its overrides and can be deleted', async
   await row.getByLabel('Status').selectOption('covered')
   await row.getByLabel('Cited bullets').selectOption(['b3'])
   await expect(row).toContainText('Edited by you')
+  await expect(page.getByText('Edits saved.')).toBeVisible()
   await page.reload()
   await expect(rowFor(page, 'Usability testing')).toContainText('Edited by you')
 

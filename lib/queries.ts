@@ -20,7 +20,10 @@ export type SavedReport = {
 
 // Created on first use, so importing this module without Supabase keys does not break the signed-out app.
 let client: ReturnType<typeof createClient> | undefined
-const supabase = () => (client ??= createClient())
+export const supabase = () => (client ??= createClient())
+
+// Without keys (a fresh clone, fork pull requests) the app runs signed out only.
+export const hasSupabase = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
 
 // Supabase returns { data, error } and does not throw; TanStack Query needs a throw to enter its error state.
 async function unwrap<T>(query: PromiseLike<{ data: T | null; error: { message: string } | null }>): Promise<T> {
@@ -35,10 +38,11 @@ export const reportTitle = (posting: string) =>
 export function useUser() {
   const [state, setState] = useState<{ user: { id: string; email: string } | null; loading: boolean }>({
     user: null,
-    loading: true,
+    loading: hasSupabase,
   })
   const queryClient = useQueryClient()
   useEffect(() => {
+    if (!hasSupabase) return
     const { data } = supabase().auth.onAuthStateChange((_event, session) => {
       const user = session?.user
       setState({ user: user ? { id: user.id, email: user.email ?? '' } : null, loading: false })
@@ -79,20 +83,24 @@ export function useDeleteCv() {
   })
 }
 
-export const useReports = () =>
+export const useReports = (enabled: boolean) =>
   useQuery({
     queryKey: ['saved', 'reports'],
+    enabled,
     queryFn: () =>
       unwrap<Pick<SavedReport, 'id' | 'title' | 'rows' | 'overrides' | 'created_at'>[]>(
         supabase().from('reports').select('id,title,rows,overrides,created_at').order('created_at', { ascending: false }),
       ),
   })
 
-export const useSavedReport = (id: string) =>
-  useQuery({
-    queryKey: ['saved', 'report', id],
-    queryFn: () => unwrap<SavedReport>(supabase().from('reports').select('*').eq('id', id).single()),
-  })
+export const savedReportQuery = (id: string) => ({
+  queryKey: ['saved', 'report', id],
+  queryFn: () => unwrap<SavedReport>(supabase().from('reports').select('*').eq('id', id).single()),
+  // A missing or foreign id is final; retrying only delays the message.
+  retry: false,
+})
+
+export const useSavedReport = (id: string, enabled: boolean) => useQuery({ ...savedReportQuery(id), enabled })
 
 export function useSaveReport() {
   const queryClient = useQueryClient()
@@ -106,9 +114,12 @@ export function useSaveReport() {
 export function useSetOverrides() {
   const queryClient = useQueryClient()
   return useMutation({
+    // Each write sends the whole overrides object, so two in flight could land out of order; one at a time.
+    scope: { id: 'overrides' },
     mutationFn: ({ id, overrides }: { id: string; overrides: Record<string, Override> }) =>
       unwrap(supabase().from('reports').update({ overrides }).eq('id', id).select('id').single()),
-    onSuccess: (_data, { id }) => queryClient.invalidateQueries({ queryKey: ['saved', 'report', id] }),
+    // Callers keep their own copy of the edits, so only the list's counts need refreshing.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['saved', 'reports'] }),
   })
 }
 
