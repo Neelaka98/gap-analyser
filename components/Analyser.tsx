@@ -1,14 +1,18 @@
 'use client'
 
-import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
 import postings from '@/data/sample-postings.json'
 import { inputProblems } from '@/lib/limits'
-import type { Bullet } from '@/lib/report'
+import { reportTitle, savedReportQuery, useSaveReport, useSetOverrides, useUser, type SavedCv } from '@/lib/queries'
+import type { AnalyseInput, Bullet, Override } from '@/lib/report'
 import { fingerprint } from '@/lib/runReport'
 import { useReport } from '@/lib/useReport'
 import { CvInput } from './CvInput'
 import { FailureNotice } from './FailureNotice'
-import { ReportTable, type Override } from './ReportTable'
+import { ReportTable } from './ReportTable'
+import { SavedCvs } from './SavedCvs'
 
 export function Analyser() {
   const [posting, setPosting] = useState('')
@@ -18,6 +22,71 @@ export function Analyser() {
   const [apiKey, setApiKey] = useState('')
   const [ranWithKey, setRanWithKey] = useState(false)
   const { report, run } = useReport()
+  const { user } = useUser()
+  const queryClient = useQueryClient()
+  const [loadedCv, setLoadedCv] = useState<SavedCv | null>(null)
+  const [cvTitle, setCvTitle] = useState('')
+  // The input as sent, so the saved report matches the run even if the fields were edited while it streamed.
+  const [runInput, setRunInput] = useState<AnalyseInput | null>(null)
+  const [savedId, setSavedId] = useState<string | null>(null)
+  const savedFor = useRef<string | null>(null)
+  const overridesRef = useRef(overrides)
+  const saveReport = useSaveReport()
+  const saveOverrides = useSetOverrides()
+  // "Run again" on a saved report links here with ?from=<id>. Read once on the client; the server render has no window.
+  const [fromId] = useState(() =>
+    typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('from'),
+  )
+
+  useEffect(() => {
+    if (!user || !fromId) return
+    queryClient.fetchQuery(savedReportQuery(fromId)).then(
+      (saved) => {
+        setPosting(saved.posting)
+        setBullets(saved.bullets)
+      },
+      () => {},
+    )
+  }, [user, fromId, queryClient])
+
+  useEffect(() => {
+    if (!user || report.status !== 'done' || !runInput || !report.fingerprint) return
+    if (report.fingerprint !== fingerprint(runInput) || savedFor.current === report.fingerprint) return
+    savedFor.current = report.fingerprint
+    saveReport.mutate(
+      {
+        title: reportTitle(runInput.posting),
+        cv_id: loadedCv?.id ?? null,
+        posting: runInput.posting,
+        bullets: runInput.bullets,
+        rows: report.rows,
+        dropped: report.dropped ?? null,
+      },
+      {
+        onSuccess: ({ id }) => {
+          setSavedId(id)
+          // Edits made while the save was in flight would otherwise be lost.
+          if (Object.keys(overridesRef.current).length > 0) saveOverrides.mutate({ id, overrides: overridesRef.current })
+        },
+      },
+    )
+  }, [user, report, runInput, loadedCv, saveReport, saveOverrides])
+
+  function loadCv(cv: SavedCv | null) {
+    setLoadedCv(cv)
+    if (!cv) return
+    setCvTitle(cv.title)
+    setBullets(cv.bullets)
+  }
+
+  function changeOverride(rowId: string, override: Override | null) {
+    const next = { ...overrides }
+    if (override) next[rowId] = override
+    else delete next[rowId]
+    overridesRef.current = next
+    setOverrides(next)
+    if (savedId) saveOverrides.mutate({ id: savedId, overrides: next })
+  }
 
   const problems = inputProblems(posting, bullets)
   const hasProblems = Boolean(problems.posting || problems.bullets)
@@ -32,6 +101,9 @@ export function Analyser() {
       return
     }
     setOverrides({})
+    overridesRef.current = {}
+    setSavedId(null)
+    setRunInput(input)
     setRanWithKey(Boolean(apiKey.trim()))
     run({ input, apiKey: apiKey.trim() || undefined })
   }
@@ -68,6 +140,10 @@ export function Analyser() {
           ))}
         </p>
       </section>
+
+      {user && (
+        <SavedCvs bullets={bullets} title={cvTitle} onTitleChange={setCvTitle} loaded={loadedCv} onLoad={loadCv} />
+      )}
 
       <CvInput bullets={bullets} onChange={setBullets} error={showProblems ? problems.bullets : undefined} />
 
@@ -123,15 +199,21 @@ export function Analyser() {
           rows={report.rows}
           bullets={bullets}
           overrides={overrides}
-          onOverride={(rowId, override) =>
-            setOverrides((current) => {
-              const next = { ...current }
-              if (override) next[rowId] = override
-              else delete next[rowId]
-              return next
-            })
-          }
+          onOverride={changeOverride}
         />
+      )}
+
+      {savedId && (
+        <p className="notice">
+          <Link href={`/reports/${savedId}`}>Saved to My reports</Link>
+        </p>
+      )}
+      {saveReport.isError && (
+        <p className="notice" role="alert">
+          {saveReport.error.message.includes('row cap')
+            ? 'This report was not saved: you have 200 saved reports. Delete some in My reports to save more.'
+            : 'This report could not be saved to My reports.'}
+        </p>
       )}
 
       {report.status === 'running' && <p>Analysing...</p>}
