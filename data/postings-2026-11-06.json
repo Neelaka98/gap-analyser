@@ -1,0 +1,1027 @@
+{
+  "reviewDate": "2026-11-06",
+  "postedSince": "2026-09-22",
+  "total": 1500,
+  "tracks": [
+    {
+      "id": "designer",
+      "label": "Designer roles",
+      "postings": 851,
+      "requirements": [
+        {
+          "label": "Prototyping",
+          "share": 75,
+          "required": 60,
+          "preferred": 3,
+          "overCounts": false
+        },
+        {
+          "label": "Figma",
+          "share": 70,
+          "required": 70,
+          "preferred": 7,
+          "overCounts": false
+        },
+        {
+          "label": "Working with PMs and engineers",
+          "share": 68,
+          "required": 55,
+          "preferred": 3,
+          "overCounts": false
+        },
+        {
+          "label": "Wireframes and user flows",
+          "share": 68,
+          "required": 46,
+          "preferred": 4,
+          "overCounts": false
+        },
+        {
+          "label": "Design systems, component libraries",
+          "share": 67,
+          "required": 60,
+          "preferred": 5,
+          "overCounts": false
+        },
+        {
+          "label": "Portfolio",
+          "share": 67,
+          "required": 70,
+          "preferred": 8,
+          "overCounts": false
+        },
+        {
+          "label": "Brand and visual design",
+          "share": 54,
+          "required": 55,
+          "preferred": 5,
+          "overCounts": false
+        },
+        {
+          "label": "Stakeholder work",
+          "share": 50,
+          "required": 56,
+          "preferred": 2,
+          "overCounts": false
+        },
+        {
+          "label": "User research, usability testing",
+          "share": 47,
+          "required": 56,
+          "preferred": 3,
+          "overCounts": false
+        },
+        {
+          "label": "Accessibility, WCAG",
+          "share": 44,
+          "required": 63,
+          "preferred": 5,
+          "overCounts": false
+        },
+        {
+          "label": "AI tools in your workflow",
+          "share": 38,
+          "required": 66,
+          "preferred": 8,
+          "overCounts": false
+        },
+        {
+          "label": "Interaction design",
+          "share": 34,
+          "required": 69,
+          "preferred": 6,
+          "overCounts": false
+        },
+        {
+          "label": "Product thinking, strategy",
+          "share": 33,
+          "required": 46,
+          "preferred": 2,
+          "overCounts": false
+        },
+        {
+          "label": "Analytics, data-informed design",
+          "share": 31,
+          "required": 50,
+          "preferred": 6,
+          "overCounts": false
+        },
+        {
+          "label": "Responsive design",
+          "share": 30,
+          "required": 67,
+          "preferred": 7,
+          "overCounts": false
+        },
+        {
+          "label": "Communication",
+          "share": 27,
+          "required": 85,
+          "preferred": 4,
+          "overCounts": false
+        },
+        {
+          "label": "Mentoring",
+          "share": 26,
+          "required": 45,
+          "preferred": 4,
+          "overCounts": false
+        },
+        {
+          "label": "Graphic design, illustration",
+          "share": 26,
+          "required": 55,
+          "preferred": 9,
+          "overCounts": false
+        },
+        {
+          "label": "Design thinking, user-centred design",
+          "share": 26,
+          "required": 60,
+          "preferred": 3,
+          "overCounts": false
+        },
+        {
+          "label": "SaaS, B2B product",
+          "share": 25,
+          "required": 57,
+          "preferred": 25,
+          "overCounts": false
+        },
+        {
+          "label": "Adobe tools",
+          "share": 24,
+          "required": 71,
+          "preferred": 11,
+          "overCounts": false
+        },
+        {
+          "label": "HTML and CSS",
+          "share": 23,
+          "required": 58,
+          "preferred": 26,
+          "overCounts": false
+        },
+        {
+          "label": "Agile",
+          "share": 22,
+          "required": 65,
+          "preferred": 6,
+          "overCounts": false
+        },
+        {
+          "label": "Designing AI features",
+          "share": 22,
+          "required": 55,
+          "preferred": 13,
+          "overCounts": false
+        },
+        {
+          "label": "Motion, animation",
+          "share": 20,
+          "required": 58,
+          "preferred": 13,
+          "overCounts": false
+        },
+        {
+          "label": "Information architecture",
+          "share": 16,
+          "required": 71,
+          "preferred": 4,
+          "overCounts": false
+        },
+        {
+          "label": "Native mobile apps",
+          "share": 14,
+          "required": 51,
+          "preferred": 15,
+          "overCounts": false
+        },
+        {
+          "label": "Design handoff, design QA",
+          "share": 14,
+          "required": 47,
+          "preferred": 3,
+          "overCounts": false
+        },
+        {
+          "label": "A/B testing",
+          "share": 14,
+          "required": 50,
+          "preferred": 8,
+          "overCounts": false
+        },
+        {
+          "label": "Dashboards, data visualisation",
+          "share": 11,
+          "required": 49,
+          "preferred": 15,
+          "overCounts": false
+        },
+        {
+          "label": "Sketch or Adobe XD",
+          "share": 11,
+          "required": 63,
+          "preferred": 14,
+          "overCounts": false
+        }
+      ],
+      "regions": [
+        {
+          "region": "Australia",
+          "postings": 90,
+          "asks": [
+            {
+              "label": "Portfolio",
+              "share": 69
+            },
+            {
+              "label": "Prototyping",
+              "share": 67
+            },
+            {
+              "label": "Wireframes",
+              "share": 66
+            },
+            {
+              "label": "Stakeholders",
+              "share": 64
+            },
+            {
+              "label": "Design systems",
+              "share": 61
+            },
+            {
+              "label": "Figma",
+              "share": 58
+            },
+            {
+              "label": "PMs and engineers",
+              "share": 58
+            },
+            {
+              "label": "Brand",
+              "share": 57
+            },
+            {
+              "label": "Accessibility",
+              "share": 50
+            }
+          ]
+        },
+        {
+          "region": "Middle East",
+          "postings": 76,
+          "asks": [
+            {
+              "label": "PMs and engineers",
+              "share": 78
+            },
+            {
+              "label": "Design systems",
+              "share": 72
+            },
+            {
+              "label": "Prototyping",
+              "share": 64
+            },
+            {
+              "label": "Portfolio",
+              "share": 64
+            },
+            {
+              "label": "Figma",
+              "share": 64
+            },
+            {
+              "label": "Brand",
+              "share": 61
+            },
+            {
+              "label": "Wireframes",
+              "share": 55
+            },
+            {
+              "label": "Usability testing",
+              "share": 51
+            },
+            {
+              "label": "Stakeholders",
+              "share": 49
+            }
+          ]
+        },
+        {
+          "region": "Europe and UK",
+          "postings": 331,
+          "asks": [
+            {
+              "label": "Prototyping",
+              "share": 73
+            },
+            {
+              "label": "Figma",
+              "share": 69
+            },
+            {
+              "label": "Design systems",
+              "share": 64
+            },
+            {
+              "label": "Portfolio",
+              "share": 63
+            },
+            {
+              "label": "Wireframes",
+              "share": 62
+            },
+            {
+              "label": "PMs and engineers",
+              "share": 59
+            },
+            {
+              "label": "Brand",
+              "share": 43
+            },
+            {
+              "label": "AI tools",
+              "share": 42
+            },
+            {
+              "label": "User research",
+              "share": 42
+            }
+          ]
+        },
+        {
+          "region": "United States",
+          "postings": 214,
+          "asks": [
+            {
+              "label": "Prototyping",
+              "share": 83
+            },
+            {
+              "label": "Wireframes",
+              "share": 79
+            },
+            {
+              "label": "Figma",
+              "share": 78
+            },
+            {
+              "label": "PMs and engineers",
+              "share": 76
+            },
+            {
+              "label": "Design systems",
+              "share": 71
+            },
+            {
+              "label": "Portfolio",
+              "share": 71
+            },
+            {
+              "label": "Brand",
+              "share": 65
+            },
+            {
+              "label": "Accessibility",
+              "share": 59
+            },
+            {
+              "label": "Interaction design",
+              "share": 47
+            }
+          ]
+        },
+        {
+          "region": "Asia",
+          "postings": 81,
+          "asks": [
+            {
+              "label": "PMs and engineers",
+              "share": 84
+            },
+            {
+              "label": "Prototyping",
+              "share": 83
+            },
+            {
+              "label": "Wireframes",
+              "share": 78
+            },
+            {
+              "label": "Portfolio",
+              "share": 74
+            },
+            {
+              "label": "Figma",
+              "share": 73
+            },
+            {
+              "label": "User research",
+              "share": 70
+            },
+            {
+              "label": "Design systems",
+              "share": 70
+            },
+            {
+              "label": "Stakeholders",
+              "share": 68
+            }
+          ]
+        },
+        {
+          "region": "Remote",
+          "postings": 59,
+          "asks": [
+            {
+              "label": "PMs and engineers",
+              "share": 76
+            },
+            {
+              "label": "Prototyping",
+              "share": 75
+            },
+            {
+              "label": "Design systems",
+              "share": 69
+            },
+            {
+              "label": "Wireframes",
+              "share": 69
+            },
+            {
+              "label": "Portfolio",
+              "share": 69
+            },
+            {
+              "label": "Figma",
+              "share": 66
+            },
+            {
+              "label": "Brand",
+              "share": 56
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend",
+      "label": "Front-end roles",
+      "postings": 649,
+      "requirements": [
+        {
+          "label": "React",
+          "share": 80,
+          "required": 75,
+          "preferred": 7,
+          "overCounts": false
+        },
+        {
+          "label": "TypeScript",
+          "share": 70,
+          "required": 67,
+          "preferred": 7,
+          "overCounts": false
+        },
+        {
+          "label": "Node.js or backend work",
+          "share": 67,
+          "required": 45,
+          "preferred": 9,
+          "overCounts": true
+        },
+        {
+          "label": "REST or GraphQL API integration",
+          "share": 60,
+          "required": 64,
+          "preferred": 6,
+          "overCounts": false
+        },
+        {
+          "label": "CI/CD, Git, code review",
+          "share": 59,
+          "required": 61,
+          "preferred": 6,
+          "overCounts": false
+        },
+        {
+          "label": "JavaScript",
+          "share": 55,
+          "required": 72,
+          "preferred": 7,
+          "overCounts": false
+        },
+        {
+          "label": "HTML and CSS",
+          "share": 50,
+          "required": 72,
+          "preferred": 5,
+          "overCounts": false
+        },
+        {
+          "label": "Responsive web",
+          "share": 43,
+          "required": 56,
+          "preferred": 5,
+          "overCounts": false
+        },
+        {
+          "label": "Accessibility",
+          "share": 40,
+          "required": 58,
+          "preferred": 10,
+          "overCounts": false
+        },
+        {
+          "label": "Working with product and design",
+          "share": 39,
+          "required": 30,
+          "preferred": 2,
+          "overCounts": false
+        },
+        {
+          "label": "Automated testing (Jest, Vitest, Cypress, Playwright)",
+          "share": 34,
+          "required": 60,
+          "preferred": 8,
+          "overCounts": false
+        },
+        {
+          "label": "Agile",
+          "share": 33,
+          "required": 58,
+          "preferred": 5,
+          "overCounts": false
+        },
+        {
+          "label": "State management (Redux, Zustand, React Query)",
+          "share": 32,
+          "required": 67,
+          "preferred": 8,
+          "overCounts": false
+        },
+        {
+          "label": "Cloud and deploy (AWS, Vercel, Docker)",
+          "share": 31,
+          "required": 57,
+          "preferred": 17,
+          "overCounts": false
+        },
+        {
+          "label": "Web performance, Core Web Vitals",
+          "share": 29,
+          "required": 68,
+          "preferred": 6,
+          "overCounts": false
+        },
+        {
+          "label": "Design systems",
+          "share": 27,
+          "required": 53,
+          "preferred": 16,
+          "overCounts": false
+        },
+        {
+          "label": "AI tools in your workflow",
+          "share": 25,
+          "required": 56,
+          "preferred": 9,
+          "overCounts": false
+        },
+        {
+          "label": "Stakeholder work",
+          "share": 24,
+          "required": 46,
+          "preferred": 2,
+          "overCounts": false
+        },
+        {
+          "label": "Mentoring",
+          "share": 23,
+          "required": 43,
+          "preferred": 4,
+          "overCounts": false
+        },
+        {
+          "label": "Angular",
+          "share": 20,
+          "required": 61,
+          "preferred": 8,
+          "overCounts": false
+        },
+        {
+          "label": "Native mobile, React Native",
+          "share": 19,
+          "required": 58,
+          "preferred": 12,
+          "overCounts": false
+        },
+        {
+          "label": "Next.js",
+          "share": 19,
+          "required": 64,
+          "preferred": 12,
+          "overCounts": false
+        },
+        {
+          "label": "Analytics",
+          "share": 17,
+          "required": 44,
+          "preferred": 10,
+          "overCounts": false
+        },
+        {
+          "label": "Building AI features",
+          "share": 17,
+          "required": 40,
+          "preferred": 15,
+          "overCounts": false
+        },
+        {
+          "label": "Dashboards, data visualisation",
+          "share": 15,
+          "required": 53,
+          "preferred": 14,
+          "overCounts": false
+        },
+        {
+          "label": "Vue / Nuxt",
+          "share": 15,
+          "required": 61,
+          "preferred": 12,
+          "overCounts": false
+        },
+        {
+          "label": "Figma",
+          "share": 14,
+          "required": 60,
+          "preferred": 13,
+          "overCounts": false
+        },
+        {
+          "label": "Tailwind",
+          "share": 11,
+          "required": 60,
+          "preferred": 11,
+          "overCounts": false
+        },
+        {
+          "label": "Build tools (Vite, Webpack)",
+          "share": 11,
+          "required": 61,
+          "preferred": 7,
+          "overCounts": false
+        }
+      ],
+      "regions": [
+        {
+          "region": "Australia",
+          "postings": 83,
+          "asks": [
+            {
+              "label": "React",
+              "share": 75
+            },
+            {
+              "label": "API integration",
+              "share": 63
+            },
+            {
+              "label": "CI/CD",
+              "share": 61
+            },
+            {
+              "label": "TypeScript",
+              "share": 61
+            },
+            {
+              "label": "Node/backend",
+              "share": 60
+            },
+            {
+              "label": "JavaScript",
+              "share": 55
+            },
+            {
+              "label": "Accessibility",
+              "share": 47
+            },
+            {
+              "label": "Responsive",
+              "share": 47
+            },
+            {
+              "label": "Tests",
+              "share": 31
+            },
+            {
+              "label": "Cloud",
+              "share": 31
+            }
+          ]
+        },
+        {
+          "region": "Middle East",
+          "postings": 52,
+          "asks": [
+            {
+              "label": "Responsive",
+              "share": 75
+            },
+            {
+              "label": "Node/backend",
+              "share": 73
+            },
+            {
+              "label": "API integration",
+              "share": 69
+            },
+            {
+              "label": "React",
+              "share": 67
+            },
+            {
+              "label": "JavaScript",
+              "share": 67
+            },
+            {
+              "label": "HTML/CSS",
+              "share": 63
+            },
+            {
+              "label": "CI/CD",
+              "share": 60
+            },
+            {
+              "label": "TypeScript",
+              "share": 56
+            },
+            {
+              "label": "Performance",
+              "share": 42
+            },
+            {
+              "label": "State management",
+              "share": 42
+            },
+            {
+              "label": "Native mobile",
+              "share": 33
+            }
+          ]
+        },
+        {
+          "region": "Europe and UK",
+          "postings": 271,
+          "asks": [
+            {
+              "label": "TypeScript",
+              "share": 80
+            },
+            {
+              "label": "React",
+              "share": 75
+            },
+            {
+              "label": "Node/backend",
+              "share": 71
+            },
+            {
+              "label": "CI/CD",
+              "share": 60
+            },
+            {
+              "label": "API integration",
+              "share": 59
+            },
+            {
+              "label": "Tests",
+              "share": 38
+            },
+            {
+              "label": "Cloud",
+              "share": 37
+            },
+            {
+              "label": "Accessibility",
+              "share": 37
+            },
+            {
+              "label": "AI tools",
+              "share": 32
+            },
+            {
+              "label": "Angular",
+              "share": 26
+            }
+          ]
+        },
+        {
+          "region": "United States",
+          "postings": 134,
+          "asks": [
+            {
+              "label": "React",
+              "share": 91
+            },
+            {
+              "label": "TypeScript",
+              "share": 79
+            },
+            {
+              "label": "Node/backend",
+              "share": 69
+            },
+            {
+              "label": "JavaScript",
+              "share": 62
+            },
+            {
+              "label": "Accessibility",
+              "share": 57
+            },
+            {
+              "label": "CI/CD",
+              "share": 57
+            },
+            {
+              "label": "API integration",
+              "share": 56
+            },
+            {
+              "label": "State management",
+              "share": 40
+            },
+            {
+              "label": "Building AI features",
+              "share": 31
+            }
+          ]
+        },
+        {
+          "region": "Asia",
+          "postings": 47,
+          "asks": [
+            {
+              "label": "React",
+              "share": 89
+            },
+            {
+              "label": "CI/CD",
+              "share": 68
+            },
+            {
+              "label": "API integration",
+              "share": 62
+            },
+            {
+              "label": "Node/backend",
+              "share": 60
+            },
+            {
+              "label": "Cloud",
+              "share": 38
+            },
+            {
+              "label": "Vue",
+              "share": 26
+            },
+            {
+              "label": "Angular",
+              "share": 26
+            },
+            {
+              "label": "Native mobile",
+              "share": 26
+            }
+          ]
+        },
+        {
+          "region": "Remote",
+          "postings": 62,
+          "asks": [
+            {
+              "label": "React",
+              "share": 89
+            },
+            {
+              "label": "JavaScript",
+              "share": 63
+            },
+            {
+              "label": "Node/backend",
+              "share": 58
+            },
+            {
+              "label": "API integration",
+              "share": 58
+            },
+            {
+              "label": "Responsive",
+              "share": 50
+            },
+            {
+              "label": "CI/CD",
+              "share": 47
+            },
+            {
+              "label": "State management",
+              "share": 34
+            },
+            {
+              "label": "Native mobile",
+              "share": 29
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "region": "Europe and UK",
+      "designer": 331,
+      "frontend": 271,
+      "total": 602
+    },
+    {
+      "region": "United States",
+      "designer": 214,
+      "frontend": 134,
+      "total": 348
+    },
+    {
+      "region": "Australia",
+      "designer": 90,
+      "frontend": 83,
+      "total": 173
+    },
+    {
+      "region": "Middle East",
+      "designer": 76,
+      "frontend": 52,
+      "total": 128
+    },
+    {
+      "region": "Asia",
+      "designer": 81,
+      "frontend": 47,
+      "total": 128
+    },
+    {
+      "region": "Remote",
+      "designer": 59,
+      "frontend": 62,
+      "total": 121
+    }
+  ],
+  "titleGroups": [
+    {
+      "label": "UI/UX Designer (incl. UX/UI, UI, web and digital designer)",
+      "postings": 461
+    },
+    {
+      "label": "Product Designer",
+      "postings": 338
+    },
+    {
+      "label": "Design Engineer / UX Engineer (software only)",
+      "postings": 52
+    },
+    {
+      "label": "Front-end Developer (incl. frontend engineer, UI engineer, React developer)",
+      "postings": 649
+    }
+  ],
+  "sources": [
+    {
+      "label": "LinkedIn",
+      "kept": 1242
+    },
+    {
+      "label": "SEEK Australia",
+      "kept": 75
+    },
+    {
+      "label": "Naukrigulf",
+      "kept": 57
+    },
+    {
+      "label": "Bayt",
+      "kept": 2
+    },
+    {
+      "label": "GulfTalent",
+      "kept": 3
+    },
+    {
+      "label": "Himalayas (remote)",
+      "kept": 121
+    }
+  ]
+}
