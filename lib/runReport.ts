@@ -20,7 +20,7 @@ export async function runReport(
   input: AnalyseInput,
   signal: AbortSignal,
   update: (patch: (state: ReportState) => ReportState) => void,
-  fetchImpl: typeof fetch = fetch,
+  { apiKey, fetchImpl = fetch }: { apiKey?: string; fetchImpl?: typeof fetch } = {},
 ): Promise<void> {
   // A run that was superseded by regenerate must not write into the new run's state.
   const apply = (patch: (state: ReportState) => ReportState) => {
@@ -33,7 +33,7 @@ export async function runReport(
   try {
     res = await fetchImpl('/api/analyse', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(apiKey ? { 'x-anthropic-key': apiKey } : {}) },
       body: JSON.stringify(input),
       signal,
     })

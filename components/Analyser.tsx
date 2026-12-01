@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import postings from '@/data/sample-postings.json'
 import { inputProblems } from '@/lib/limits'
 import type { Bullet } from '@/lib/report'
 import { fingerprint } from '@/lib/runReport'
@@ -14,6 +15,8 @@ export function Analyser() {
   const [bullets, setBullets] = useState<Bullet[]>([])
   const [overrides, setOverrides] = useState<Record<string, Override>>({})
   const [showProblems, setShowProblems] = useState(false)
+  const [apiKey, setApiKey] = useState('')
+  const [ranWithKey, setRanWithKey] = useState(false)
   const { report, run } = useReport()
 
   const problems = inputProblems(posting, bullets)
@@ -29,7 +32,8 @@ export function Analyser() {
       return
     }
     setOverrides({})
-    run(input)
+    setRanWithKey(Boolean(apiKey.trim()))
+    run({ input, apiKey: apiKey.trim() || undefined })
   }
 
   const announcement =
@@ -56,11 +60,37 @@ export function Analyser() {
             {problems.posting}
           </p>
         )}
+        <p>
+          {postings.map((p) => (
+            <button key={p.id} type="button" onClick={() => setPosting(p.text)}>
+              Use the sample posting: {p.title}
+            </button>
+          ))}
+        </p>
       </section>
 
       <CvInput bullets={bullets} onChange={setBullets} error={showProblems ? problems.bullets : undefined} />
 
-      <p>The posting and CV text are sent to Anthropic to produce the report. Nothing is stored.</p>
+      <section aria-labelledby="key-heading">
+        <h2 id="key-heading">Your API key</h2>
+        <p>
+          The sample CV with a sample posting shows an example report for free. To analyse your own posting or an
+          edited CV, add your own Anthropic API key. Your key pays for the report.
+        </p>
+        <label htmlFor="api-key">Anthropic API key (optional)</label>
+        <input
+          id="api-key"
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          value={apiKey}
+          onChange={(e) => setApiKey(e.target.value)}
+        />
+        <p>
+          With a key, the key, posting and CV text go to Anthropic to produce the report. Nothing is stored, and the key
+          is kept only in this page until you close it.
+        </p>
+      </section>
       <p>
         <button type="button" onClick={start} disabled={report.status === 'running'}>
           {hasReport ? 'Regenerate' : 'Analyse'}
@@ -72,6 +102,12 @@ export function Analyser() {
       </p>
 
       {stale && <p className="notice">The inputs changed since this report was made.</p>}
+
+      {report.rows.length > 0 && !ranWithKey && (
+        <p className="notice">
+          Example report, written in advance by Claude following this app&apos;s prompt. It is not a live run.
+        </p>
+      )}
 
       {report.status === 'failed' && report.failure && (
         <FailureNotice

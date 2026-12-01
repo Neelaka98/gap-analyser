@@ -1,8 +1,9 @@
-import { textDeltas } from '@/lib/anthropic'
+import { chooseDeltas } from '@/lib/demo'
 import { handleAnalyse } from '@/lib/handler'
 
 export const maxDuration = 60
 
 export function POST(req: Request) {
-  return handleAnalyse(req, textDeltas)
+  const apiKey = req.headers.get('x-anthropic-key')?.trim() || undefined
+  return handleAnalyse(req, chooseDeltas(apiKey))
 }

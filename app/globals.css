@@ -3,7 +3,7 @@
 body { margin: 0; font: 16px/1.5 system-ui, sans-serif; }
 main { max-width: 60rem; margin: 0 auto; padding: var(--gap); display: grid; gap: var(--gap); }
 textarea, input, select, button { font: inherit; }
-textarea, input[type='text'] { width: 100%; padding: 0.5rem; }
+textarea, input[type='text'], input[type='password'] { width: 100%; padding: 0.5rem; }
 button { padding: 0.5rem 1rem; cursor: pointer; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; vertical-align: top; padding: 0.5rem; border-bottom: 1px solid var(--line); }

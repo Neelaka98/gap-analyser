@@ -1,0 +1,32 @@
+{
+  "product-designer": [
+    { "requirement": "Figma skills for interface design and prototyping", "importance": "required", "status": "covered", "bulletIds": ["b3", "b12", "b13"], "note": "Figma work runs from wireframes through to animated prototypes." },
+    { "requirement": "Building and maintaining a design system", "importance": "required", "status": "covered", "bulletIds": ["b25", "b2"], "note": "Both building a system from scratch and maintaining shared components are stated." },
+    { "requirement": "User research and usability testing with real customers", "importance": "required", "status": "covered", "bulletIds": ["b4", "b8"], "note": "Testing and interviews with real users are both stated." },
+    { "requirement": "Accessible design to WCAG 2.1 AA", "importance": "required", "status": "covered", "bulletIds": ["b23", "b24", "b3"], "note": "The standard is named and the work behind it is described." },
+    { "requirement": "Information architecture", "importance": "required", "status": "wording_gap", "bulletIds": ["b20"], "note": "The substance is there, but the term information architecture never appears." },
+    { "requirement": "Mobile app design for iOS and Android", "importance": "required", "status": "missing", "bulletIds": [], "note": "No bullet mentions designing native mobile apps." },
+    { "requirement": "Working closely with engineers", "importance": "required", "status": "partial", "bulletIds": ["b10", "b13", "b11"], "note": "Handoff and documentation for developers are shown, but not day-to-day work inside an engineering team." },
+    { "requirement": "Using data and experiments to guide design decisions", "importance": "preferred", "status": "covered", "bulletIds": ["b7", "b4"], "note": "Regular A/B tests and behavioural data are stated." },
+    { "requirement": "Motion and interaction design", "importance": "preferred", "status": "covered", "bulletIds": ["b12"], "note": "One bullet covers micro-interactions and animated prototypes." },
+    { "requirement": "Working knowledge of HTML and CSS", "importance": "preferred", "status": "covered", "bulletIds": ["b1", "b17"], "note": "HTML and CSS are used in production work." },
+    { "requirement": "Experience with B2B SaaS products", "importance": "preferred", "status": "partial", "bulletIds": ["b5", "b6"], "note": "B2B applications are shown, but none is described as a SaaS product." },
+    { "requirement": "Facilitating workshops with stakeholders", "importance": "mentioned", "status": "wording_gap", "bulletIds": ["b9"], "note": "Group sessions with stakeholders are shown, but the word workshop is not used." }
+  ],
+  "front-end-engineer": [
+    { "requirement": "React in production", "importance": "required", "status": "covered", "bulletIds": ["b25"], "note": "React appears in one bullet, tied to a single project." },
+    { "requirement": "TypeScript in production", "importance": "required", "status": "covered", "bulletIds": ["b23"], "note": "TypeScript is named for a shipped site." },
+    { "requirement": "Next.js", "importance": "required", "status": "covered", "bulletIds": ["b23"], "note": "Next.js is named for a shipped site." },
+    { "requirement": "Semantic HTML and modern CSS", "importance": "required", "status": "partial", "bulletIds": ["b1", "b17"], "note": "HTML and CSS are shown, but semantic markup is never mentioned." },
+    { "requirement": "Responsive, cross-browser interfaces", "importance": "required", "status": "covered", "bulletIds": ["b1", "b16"], "note": "Responsive work across devices and browsers is stated." },
+    { "requirement": "Web accessibility (WCAG)", "importance": "required", "status": "covered", "bulletIds": ["b23", "b24"], "note": "WCAG is named and keyboard and screen-reader work is described." },
+    { "requirement": "Unit and integration testing with Jest or Vitest", "importance": "required", "status": "missing", "bulletIds": [], "note": "No bullet mentions writing automated tests." },
+    { "requirement": "Consuming REST APIs", "importance": "required", "status": "missing", "bulletIds": [], "note": "No bullet mentions working with APIs." },
+    { "requirement": "Git and code review", "importance": "required", "status": "covered", "bulletIds": ["b11"], "note": "Daily Git use and reviewing pull requests are stated." },
+    { "requirement": "Web performance and Core Web Vitals", "importance": "preferred", "status": "wording_gap", "bulletIds": ["b26", "b18"], "note": "Layout shift and loading speed work is shown, but Core Web Vitals is never named." },
+    { "requirement": "CI/CD pipelines", "importance": "preferred", "status": "missing", "bulletIds": [], "note": "No bullet mentions build or deployment pipelines." },
+    { "requirement": "Tailwind CSS", "importance": "preferred", "status": "covered", "bulletIds": ["b1", "b23"], "note": "Tailwind CSS is named in two bullets." },
+    { "requirement": "Collaborating with designers in Figma", "importance": "preferred", "status": "covered", "bulletIds": ["b3", "b25"], "note": "The CV shows design work in Figma carried into code." },
+    { "requirement": "AI-assisted coding tools", "importance": "mentioned", "status": "covered", "bulletIds": ["b15"], "note": "Named AI coding tools are part of the build workflow." }
+  ]
+}

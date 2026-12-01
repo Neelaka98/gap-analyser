@@ -7,7 +7,7 @@ const ndjson = (...events: object[]) => events.map((e) => JSON.stringify(e) + '\
 
 async function run(fetchImpl: typeof fetch, signal = new AbortController().signal) {
   let state: ReportState = { ...EMPTY_REPORT, status: 'running' }
-  await runReport(input, signal, (patch) => (state = patch(state)), fetchImpl)
+  await runReport(input, signal, (patch) => (state = patch(state)), { fetchImpl })
   return state
 }
 const respond = (body: string, init?: ResponseInit) => (async () => new Response(body, init)) as typeof fetch
@@ -36,6 +36,17 @@ test('an error status with a code uses the code', async () => {
 test('a bare 429 from the firewall is rate_limited with the retry time', async () => {
   const state = await run(respond('Too Many Requests', { status: 429, headers: { 'retry-after': '120' } }))
   expect(state).toMatchObject({ status: 'failed', failure: 'rate_limited', retryAfterSeconds: 120 })
+})
+
+test('a key goes in its own header and never in the body', async () => {
+  let sent: RequestInit | undefined
+  const fetchImpl = (async (_url: string, init: RequestInit) => {
+    sent = init
+    return new Response('')
+  }) as unknown as typeof fetch
+  await runReport(input, new AbortController().signal, () => {}, { fetchImpl, apiKey: 'sk-test' })
+  expect(new Headers(sent?.headers).get('x-anthropic-key')).toBe('sk-test')
+  expect(String(sent?.body)).not.toContain('sk-test')
 })
 
 test('a rejected fetch is offline', async () => {

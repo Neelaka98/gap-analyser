@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { expect, test } from 'vitest'
 import { RefusedError } from './anthropic'
+import { chooseDeltas } from './demo'
 import { handleAnalyse, type Deltas } from './handler'
 
 const body = {
@@ -66,6 +67,12 @@ test('a failure after two rows keeps the rows and ends with an error event', asy
   const list = await events(res)
   expect(list.map((e) => e.type)).toEqual(['row', 'row', 'error'])
   expect(list[2].code).toBe('upstream_error')
+})
+
+test('no key and no example is a 401 asking for a key', async () => {
+  const res = await handleAnalyse(request(body), chooseDeltas(undefined))
+  expect(res.status).toBe(401)
+  expect(await res.json()).toEqual({ code: 'key_required' })
 })
 
 test('the timeout aborts the model call and reports timeout', async () => {

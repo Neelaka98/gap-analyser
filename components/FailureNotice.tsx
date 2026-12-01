@@ -5,6 +5,9 @@ import type { Failure } from '@/lib/runReport'
 
 const MESSAGE: Record<Failure, (rows: number) => string> = {
   input_invalid: () => 'The posting or CV is outside the limits. Check the fields above.',
+  key_required: () =>
+    'Add your Anthropic API key to analyse your own posting or an edited CV. The sample CV with a sample posting works without one.',
+  key_invalid: () => 'Anthropic rejected that API key. Check it and try again.',
   rate_limited: () => 'You have reached the limit for now.',
   refused: () => 'The model declined to analyse this posting. Edit the posting and try again.',
   upstream_error: () => 'The analysis service failed.',
