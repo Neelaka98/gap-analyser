@@ -53,7 +53,7 @@ Compare with the names used in tasks 4 to 8. Edit this plan where they differ, a
 
 - [ ] **Step 2: Stop for Neelaka**
 
-Ask Neelaka to create two Supabase projects, `gap-analyser-dev` and `gap-analyser-prod`, and for each: turn off every sign-in provider except email, turn off email signups requiring a password, add `http://localhost:3000/**` and the Vercel URLs to the redirect allow-list, and change the "Magic Link" email template's link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. Then put the dev project's URL and keys in `.env.local`, and the prod project's in Vercel (Production) and the dev project's in Vercel (Preview) and in GitHub Actions secrets.
+Ask Neelaka to create two Supabase projects, `gap-analyser-dev` and `gap-analyser-prod`, and for each: turn off every sign-in provider except email, turn off email signups requiring a password, add `http://localhost:3000/**` and the Vercel URLs to the redirect allow-list, and, once custom SMTP is set up (Supabase locks template editing without it), change the "Magic Link" email template's link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. Then put the dev project's URL and keys in `.env.local`, and the prod project's in Vercel (Production) and the dev project's in Vercel (Preview) and in GitHub Actions secrets.
 
 - [ ] **Step 3: `.env.example`**
 
@@ -573,27 +573,9 @@ git commit -m "Add query hooks for saved CVs and reports"
 - `/account`: the email, textbox "Type DELETE to confirm", button "Delete my account and data" (disabled until the text matches).
 - `/privacy`: headings "What is stored", "Where it goes", "How to delete it", "Contact".
 
-- [ ] **Step 1: `app/auth/confirm/route.ts`**
+- [x] **Step 1: `app/auth/confirm/route.ts`**
 
-```ts
-import { NextResponse, type NextRequest } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-
-const TYPES = ['email', 'magiclink'] as const
-type OtpType = (typeof TYPES)[number]
-
-export async function GET(request: NextRequest) {
-  const tokenHash = request.nextUrl.searchParams.get('token_hash')
-  const type = request.nextUrl.searchParams.get('type')
-  if (tokenHash && TYPES.includes(type as OtpType)) {
-    const supabase = await createClient()
-    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: type as OtpType })
-    // Always a fixed path: a redirect target taken from the query string would be an open redirect.
-    if (!error) return NextResponse.redirect(new URL('/', request.url))
-  }
-  return NextResponse.redirect(new URL('/login?error=link', request.url))
-}
-```
+Done ahead of the other screens. It verifies a `token_hash` link with `verifyOtp` and, failing that, a `code` link with `exchangeCodeForSession`, because the default email (all that is allowed without custom SMTP) sends a code. It always redirects to a fixed path.
 
 - [ ] **Step 2: `app/api/account/route.ts`**
 

@@ -40,7 +40,7 @@ Only finished reports are saved. A failed run leaves nothing in the database.
 
 - Header on every page: the app name, links to the analyser and (signed in) "My reports", and either "Sign in" or the email with "Sign out".
 - `/login`: one email field. After submit: "Check your email for a sign-in link." Errors from Supabase (rate limit, bad address) are shown as text.
-- `/auth/confirm`: verifies the token hash in the link, starts the session and redirects to `/`. A bad or expired link redirects to `/login?error=link`. The Supabase magic-link email template is changed to point here, because a token-hash link works when the email is opened in a different browser from the one that asked for it.
+- `/auth/confirm`: verifies the link, starts the session and redirects to `/`. A bad or expired link redirects to `/login?error=link`. It accepts two link styles. A token-hash link works when the email is opened in a different browser from the one that asked for it, but it needs the magic-link email template changed, and Supabase only allows that with custom SMTP. Until SMTP is set up, the default email sends a one-time code that only works in the browser that asked for the link, and the route exchanges that instead.
 - Analyser, signed in: a "Saved CVs" select above the bullet list loads a saved CV; "Save CV" stores the current bullets under a title; "Update saved CV" appears when a loaded CV has been edited. When a report finishes it is saved automatically and a "Saved to My reports" line links to it. Overrides made afterwards are written to the saved report.
 - Analyser, signed out: unchanged from phase 1.
 - `/reports`: the visitor's reports, newest first, with title, date, counts by status, and delete.
@@ -74,5 +74,6 @@ All of the above works on production against `gap-analyser-prod`, both test suit
 ## Open items for Neelaka
 
 - Create the two Supabase projects and add their keys to Vercel and GitHub secrets.
+- Set up custom SMTP on the prod project before launch, then change its magic-link template to the token-hash link. Supabase's built-in sender has a very low hourly limit and only sends to the organization's team members, so real visitors cannot sign in without it.
 - Supply the contact address for the privacy page.
 - Confirm the storage caps: 20 CVs and 200 reports.
