@@ -2,6 +2,8 @@
 
 Paste a job posting and a CV. The app streams a report of what the posting asks for and which CV bullets cover each requirement. A citation always points at a real bullet, because the page renders bullet text from the CV you pasted and never from the model.
 
+Live at https://gap-analyser-sooty.vercel.app/. The sample CV with a sample posting works without a key.
+
 ## Run it
 
 Node 22.12 or later (`.nvmrc` pins 24).
