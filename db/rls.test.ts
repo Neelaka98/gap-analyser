@@ -34,7 +34,8 @@ describe.skipIf(!hasDb)('row-level security and caps', () => {
   test('another user and a signed-out visitor read nothing', async () => {
     expect((await b.client.from('cvs').select('id')).data).toEqual([])
     expect((await b.client.from('reports').select('id')).data).toEqual([])
-    expect((await anonymous().from('cvs').select('id')).data).toEqual([])
+    // anon has no table grant, so a signed-out read is refused outright rather than filtered to nothing.
+    expect((await anonymous().from('cvs').select('id')).data ?? []).toEqual([])
   })
 
   test('another user cannot update or delete the rows', async () => {

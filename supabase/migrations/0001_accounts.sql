@@ -25,6 +25,10 @@ create index reports_user on public.reports (user_id, created_at desc);
 alter table public.cvs enable row level security;
 alter table public.reports enable row level security;
 
+-- Explicit, because projects can be set not to expose new tables to the Data API; the policies below still decide which rows.
+revoke all on public.cvs, public.reports from anon;
+grant select, insert, update, delete on public.cvs, public.reports to authenticated;
+
 create policy cvs_owner on public.cvs for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy reports_owner on public.reports for all to authenticated
