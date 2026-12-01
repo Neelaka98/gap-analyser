@@ -36,6 +36,13 @@ export default function PrivacyPage() {
           CVs and reports at once.
         </p>
       </section>
+      <section aria-labelledby="contact-heading">
+        <h2 id="contact-heading">Contact</h2>
+        <p>
+          Questions about your data, or a request to delete it if you cannot sign in:{' '}
+          <a href="mailto:contact@neelakaganegoda.com">contact@neelakaganegoda.com</a>.
+        </p>
+      </section>
     </main>
   )
 }
