@@ -1,8 +1,6 @@
 'use client'
 
-import { STATUS_LABEL, type Bullet, type Row, type Status } from '@/lib/report'
-
-export type Override = { status: Status; bulletIds: string[] }
+import { STATUS_LABEL, type Bullet, type Override, type Row, type Status } from '@/lib/report'
 
 type Props = {
   rows: Row[]

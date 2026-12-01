@@ -15,6 +15,7 @@ export type AnalyseInput = z.infer<typeof requestSchema>
 
 const STATUSES = ['covered', 'partial', 'wording_gap', 'missing'] as const
 export type Status = (typeof STATUSES)[number]
+export type Override = { status: Status; bulletIds: string[] }
 
 // Strict so a model that adds a field (a quoted bullet, say) loses the whole
 // line: the page must never show CV text that came from the model.

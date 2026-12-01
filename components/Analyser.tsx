@@ -3,12 +3,12 @@
 import { useState } from 'react'
 import postings from '@/data/sample-postings.json'
 import { inputProblems } from '@/lib/limits'
-import type { Bullet } from '@/lib/report'
+import type { Bullet, Override } from '@/lib/report'
 import { fingerprint } from '@/lib/runReport'
 import { useReport } from '@/lib/useReport'
 import { CvInput } from './CvInput'
 import { FailureNotice } from './FailureNotice'
-import { ReportTable, type Override } from './ReportTable'
+import { ReportTable } from './ReportTable'
 
 export function Analyser() {
   const [posting, setPosting] = useState('')
