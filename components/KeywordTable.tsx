@@ -17,7 +17,7 @@ type Props = {
   onExample?: () => void
 }
 
-const TRACK_NAME: Record<TrackId, string> = { designer: 'designer', frontend: 'front-end' }
+export const TRACK_NAME: Record<TrackId, string> = { designer: 'designer', frontend: 'front-end' }
 const CHOICES: { value: TrackChoice; label: string }[] = [
   { value: 'designer', label: 'Designer role' },
   { value: 'frontend', label: 'Front-end role' },

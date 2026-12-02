@@ -92,6 +92,26 @@ test('a stream cut after two rows keeps the rows and offers retry', async ({ pag
   await expect(page.getByRole('main').getByRole('alert')).toBeHidden()
 })
 
+test('retry after clearing the key runs the keyword check and sends nothing', async ({ page }) => {
+  await mockStream(page, ROWS.slice(0, 2))
+  await fillInputs(page)
+  await page.getByRole('button', { name: 'Analyse' }).click()
+  const alert = page.getByRole('main').getByRole('alert')
+  await expect(alert).toContainText('The connection dropped after 2 rows.')
+
+  let called = false
+  await page.unroute('**/api/analyse')
+  await page.route('**/api/analyse', (route) => {
+    called = true
+    return route.abort()
+  })
+  await page.getByLabel('Anthropic API key (optional)').fill('')
+  await alert.getByRole('button', { name: 'Retry' }).click()
+
+  await expect(page.getByRole('table', { name: 'Keyword check' })).toBeVisible()
+  expect(called).toBe(false)
+})
+
 test('a 429 shows the limit message with the wait and no retry button', async ({ page }) => {
   await mockStatus(page, 429, 'Too Many Requests', { 'retry-after': '120' })
   await fillInputs(page)

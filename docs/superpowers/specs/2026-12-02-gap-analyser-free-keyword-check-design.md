@@ -1,7 +1,7 @@
 # Gap analyser: free keyword check for design and front-end roles
 
 Date: 2 December 2026
-Status: design agreed in conversation, spec awaiting review
+Status: approved and implemented on branch free-keyword-check
 Depends on: phases 1 to 3 merged
 Comes before: the interface design pass, whose spec covers how this check looks
 

@@ -204,6 +204,8 @@ function importanceOf(pattern: RegExp, text: string, marks: [number, Part][]): I
 
 const IMPORTANCE_ORDER: Importance[] = ['required', 'preferred', 'mentioned']
 
+// The track must be one the app knows (a rule list is chosen by it). Rows come back sorted:
+// not found first, then importance, then market share, then label.
 export function checkKeywords(posting: string, bullets: Bullet[], track: TrackId): KeywordResult {
   const marks = parts(posting)
   const requirements = postings.tracks.find((t) => t.id === track)?.requirements ?? []

@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import postings from '@/data/sample-postings.json'
-import { detectTrack } from '@/lib/keywords'
+import { checkKeywords, detectTrack } from '@/lib/keywords'
 import { inputProblems } from '@/lib/limits'
 import { reportTitle, savedReportQuery, useSaveReport, useSetOverrides, useUser, type SavedCv } from '@/lib/queries'
 import type { AnalyseInput, Bullet, Override } from '@/lib/report'
@@ -13,7 +13,7 @@ import { sampleFor } from '@/lib/samples'
 import { useReport } from '@/lib/useReport'
 import { CvInput } from './CvInput'
 import { FailureNotice } from './FailureNotice'
-import { KeywordTable, type TrackChoice } from './KeywordTable'
+import { KeywordTable, TRACK_NAME, type TrackChoice } from './KeywordTable'
 import { ReportTable } from './ReportTable'
 import { SavedCvs } from './SavedCvs'
 
@@ -105,17 +105,23 @@ export function Analyser() {
     setShowProblems(true)
     if (hasProblems) return
     if (!apiKey.trim()) {
+      if (!confirmDiscardEdits()) return
+      setOverrides({})
+      overridesRef.current = {}
       setChecked({ input, track: detectTrack(posting) })
       return
     }
     runReport(apiKey.trim())
   }
 
+  // The keyword check hides the full report, so it discards edits to it just as a new run does.
+  function confirmDiscardEdits() {
+    return Object.keys(overrides).length === 0 || window.confirm('Regenerating discards your edits to the report. Continue?')
+  }
+
   // Without a key the route only answers the sample CV with a sample posting, with its prewritten report.
   function runReport(key: string | undefined) {
-    if (Object.keys(overrides).length > 0 && !window.confirm('Regenerating discards your edits to the report. Continue?')) {
-      return
-    }
+    if (!confirmDiscardEdits()) return
     setChecked(null)
     setOverrides({})
     overridesRef.current = {}
@@ -125,8 +131,12 @@ export function Analyser() {
     run({ input, apiKey: key })
   }
 
+  // Names the role and row count so a rerun or role switch is announced again.
+  const checkedTrack = checked?.track && checked.track !== 'other' ? checked.track : null
   const announcement = checked
-    ? 'Keyword check finished'
+    ? checkedTrack
+      ? `Keyword check finished as a ${TRACK_NAME[checkedTrack]} role, ${checkKeywords(checked.input.posting, checked.input.bullets, checkedTrack).rows.length} skills`
+      : 'Keyword check finished'
     : report.status === 'running' && report.rows.length > 0
       ? `Row ${report.rows.length} of the report added`
       : report.status === 'done'
@@ -218,7 +228,8 @@ export function Analyser() {
           failure={report.failure}
           rows={report.rows.length}
           retryAfterSeconds={report.retryAfterSeconds}
-          onRetry={() => runReport(apiKey.trim() || undefined)}
+          // Only the untouched sample may go to the route without a key; anything else gets the local check.
+          onRetry={() => (apiKey.trim() || sampleFor(posting, bullets) ? runReport(apiKey.trim() || undefined) : start())}
         />
       )}
 
