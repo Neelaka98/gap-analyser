@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { dashboardLabel, detectTrack, KEYWORD_RULES_VERSION, RULES } from './keywords'
+import { dashboardLabel, detectTrack, KEYWORD_RULES_VERSION, otherTerms, RULES } from './keywords'
 import { postings } from './postings'
 
 // One phrase per tagger rule, so an accidental edit to a pattern fails here.
@@ -84,4 +84,38 @@ test('detectTrack reads the first three non-empty lines, front-end first', () =>
   expect(detectTrack('UI developer for our design system team')).toBe('frontend')
   expect(detectTrack('Management accountant\nWe run month-end close.')).toBeNull()
   expect(detectTrack('Management accountant\n\nLine two\nLine three\nYou will design reports in Figma.')).toBeNull()
+})
+
+const bullet = (id: string, text: string) => ({ id, text })
+
+test('other terms skip sentence starts, stop words and rule-covered names, and keep multi-word names together', () => {
+  const posting = [
+    'Senior product designer',
+    'About the role',
+    'You will work with Miro, Jira and Contentful every day. We use Notion for docs.',
+    '- Experience with Framer and Maze',
+    'We care about Core Web Vitals. Based in Berlin, Monday to Friday.',
+    'Tools: Miro, Google Analytics, Looker Studio.',
+  ].join('\n')
+  const terms = otherTerms(posting, [bullet('b1', 'Ran workshops in Miro and tracked work in jira'), bullet('b2', 'Reports in Looker Studio')])
+  expect(terms).toEqual([
+    { term: 'Miro', bulletIds: ['b1'] },
+    { term: 'Jira', bulletIds: ['b1'] },
+    { term: 'Contentful', bulletIds: [] },
+    { term: 'Notion', bulletIds: [] },
+    { term: 'Maze', bulletIds: [] },
+    { term: 'Berlin', bulletIds: [] },
+    { term: 'Looker Studio', bulletIds: ['b2'] },
+  ])
+})
+
+test('other terms match bullets as whole words only', () => {
+  const terms = otherTerms('Product designer\nYou will use Jira daily.', [bullet('b1', 'Named the Jiraffe project'), bullet('b2', 'JIRA admin')])
+  expect(terms).toEqual([{ term: 'Jira', bulletIds: ['b2'] }])
+})
+
+test('other terms stop at 15', () => {
+  const names = 'Alpha Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike Oscar Papa Quebec Romeo Sierra'.split(' ')
+  const terms = otherTerms(`Product designer\nWe use ${names.join(', ')} and more.`, [])
+  expect(terms.map((t) => t.term)).toEqual(names.slice(0, 15))
 })

@@ -1,4 +1,5 @@
 import type { TrackId } from './postings'
+import type { Bullet } from './report'
 
 // Copied from the career gap tagger, version 1 (14 November 2026), in the
 // private CV-builder repo. A rule changes only together with the tagger, so
@@ -102,4 +103,42 @@ export function detectTrack(posting: string): TrackId | null {
     .slice(0, 3)
     .join('\n')
   return TRACK_TITLE.find(([, title]) => title.test(head))?.[0] ?? null
+}
+
+export type OtherTerm = { term: string; bulletIds: string[] }
+
+const MAX_OTHER_TERMS = 15
+// Capitalised filler that is not a skill or a tool.
+const STOP = new Set(
+  (
+    'january february march april may june july august september october november december ' +
+    'monday tuesday wednesday thursday friday saturday sunday ' +
+    'we you your our us they the this that these those and but for with will are who what why how ' +
+    'about join apply please if all any each its their there here new team role job company'
+  ).split(' '),
+)
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+// A word is a capital letter and two or more letters, digits, + or #, with a dot only inside (Next.js).
+const WORD = String.raw`[A-Z](?:[A-Za-z0-9+#]|\.(?=[A-Za-z0-9])){2,}`
+const TERM = new RegExp(String.raw`\b${WORD}(?:[ \t]+${WORD})*`, 'g')
+
+export function otherTerms(posting: string, bullets: Bullet[]): OtherTerm[] {
+  const seen = new Set<string>()
+  const terms: OtherTerm[] = []
+  // Runs of capitalised words stay together, so "Core Web Vitals" is one term and a rule can claim it.
+  for (const m of posting.matchAll(TERM)) {
+    const term = m[0]
+    const key = term.toLowerCase()
+    // Start of a line (after any list marker) or of a sentence: capitalised by grammar, not because it is a name.
+    const before = posting.slice(0, m.index).replace(/[ \t]+$/, '')
+    if (before === '' || /(\n|[.!?:])\s*([-*•–·▪]|\d+[.)])?$/.test(before)) continue
+    if (STOP.has(key) || seen.has(key)) continue
+    if (RULES.some((rule) => rule.pattern.test(term))) continue
+    seen.add(key)
+    const whole = new RegExp(`(?<![A-Za-z0-9])${escape(term)}(?![A-Za-z0-9])`, 'i')
+    terms.push({ term, bulletIds: bullets.filter((b) => whole.test(b.text)).map((b) => b.id) })
+    if (terms.length === MAX_OTHER_TERMS) break
+  }
+  return terms
 }
