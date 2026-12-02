@@ -15,6 +15,7 @@ async function pasteCv(page: Page) {
 async function runAndOpenSavedReport(page: Page) {
   await mockStream(page, [...ROWS, DONE])
   await pasteCv(page)
+  await page.getByLabel('Anthropic API key (optional)').fill('sk-test')
   await page.getByRole('button', { name: 'Analyse' }).click()
   await page.getByRole('link', { name: 'Saved to My reports' }).click()
   // The link navigates on the client, so the URL changes after click() returns.
