@@ -1,4 +1,4 @@
-import type { TrackId } from './postings'
+import { postings, type TrackId } from './postings'
 import type { Bullet } from './report'
 
 // Copied from the career gap tagger, version 1 (14 November 2026), in the
@@ -165,4 +165,69 @@ export function otherTerms(posting: string, bullets: Bullet[]): OtherTerm[] {
     if (terms.length === MAX_OTHER_TERMS) break
   }
   return terms
+}
+
+// Headings that start a preferred (p), required (r) or role-description (o) part.
+const CUE = /(?<p>nice[\s-]to[\s-]haves?|bonus( points)?|preferred( qualifications| skills| experience)?|desirable|good to have|a plus\b|would be (a plus|great|nice)|advantageous|extra credit)|(?<r>requirements?|must[\s-]haves?|what you('ll| will)? (need|bring)|you have\b|you bring\b|qualifications|what we('re| are) looking for|who you are|about you|skills (and|&) experience|essential (skills|criteria)|your (profile|experience|skills|background)|minimum qualifications|key skills)|(?<o>responsibilit|what you('ll| will) (do|be doing)|the role\b|about the (role|job|position)|your (role|mission|impact)|day[\s-]to[\s-]day|duties)/gi
+export type Importance = 'required' | 'preferred' | 'mentioned'
+export type KeywordRow = {
+  id: string
+  label: string
+  importance: Importance
+  bulletIds: string[]
+  share: number | null
+  overCounts: boolean
+}
+export type KeywordResult = { rows: KeywordRow[]; otherTerms: OtherTerm[] }
+
+type Part = 'p' | 'r' | 'o'
+
+function parts(text: string): [number, Part][] {
+  return Array.from(text.matchAll(CUE), (m) => [m.index, m.groups?.p ? 'p' : m.groups?.r ? 'r' : 'o'])
+}
+
+function partAt(marks: [number, Part][], position: number): Part {
+  let part: Part = 'o'
+  for (const [index, kind] of marks) {
+    if (index > position) break
+    part = kind
+  }
+  return part
+}
+
+// Same precedence as the tagger: any match in a required part wins, then preferred.
+function importanceOf(pattern: RegExp, text: string, marks: [number, Part][]): Importance | null {
+  const found = Array.from(text.matchAll(new RegExp(pattern.source, 'gi')), (m) => partAt(marks, m.index))
+  if (found.length === 0) return null
+  return found.includes('r') ? 'required' : found.includes('p') ? 'preferred' : 'mentioned'
+}
+
+const IMPORTANCE_ORDER: Importance[] = ['required', 'preferred', 'mentioned']
+
+export function checkKeywords(posting: string, bullets: Bullet[], track: TrackId): KeywordResult {
+  const marks = parts(posting)
+  const requirements = postings.tracks.find((t) => t.id === track)?.requirements ?? []
+  const rows: KeywordRow[] = []
+  for (const rule of RULES) {
+    if (!rule.tracks.includes(track)) continue
+    const importance = importanceOf(rule.pattern, posting, marks)
+    if (!importance) continue
+    const market = requirements.find((r) => r.label === dashboardLabel(track, rule))
+    rows.push({
+      id: rule.id,
+      label: rule.label,
+      importance,
+      bulletIds: bullets.filter((b) => rule.pattern.test(b.text)).map((b) => b.id),
+      share: market?.share ?? null,
+      overCounts: market?.overCounts ?? false,
+    })
+  }
+  rows.sort(
+    (a, b) =>
+      Number(a.bulletIds.length > 0) - Number(b.bulletIds.length > 0) ||
+      IMPORTANCE_ORDER.indexOf(a.importance) - IMPORTANCE_ORDER.indexOf(b.importance) ||
+      (b.share ?? -1) - (a.share ?? -1) ||
+      a.label.localeCompare(b.label),
+  )
+  return { rows, otherTerms: otherTerms(posting, bullets) }
 }
