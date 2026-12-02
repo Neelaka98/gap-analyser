@@ -138,6 +138,20 @@ test('with no key, the sample CV and a sample posting get the keyword check and 
   await expect(page.getByRole('table', { name: 'Keyword check' })).toHaveCount(0)
 })
 
+test('editing the posting after a sample check removes the example report button', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Use the sample posting: Product designer' }).click()
+  await page.getByRole('button', { name: 'Use the sample CV' }).click()
+  await page.getByRole('button', { name: 'Analyse' }).click()
+  await expect(page.getByRole('table', { name: 'Keyword check' })).toBeVisible()
+
+  const posting = page.getByLabel('Job posting')
+  await posting.fill((await posting.inputValue()) + ' Edited.')
+
+  await expect(page.getByText('The inputs changed since this report was made.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'See an example full report' })).toHaveCount(0)
+})
+
 test('with no key, an own posting gets the keyword check and nothing is sent', async ({ page }) => {
   let called = false
   await page.route('**/api/analyse', (route) => {

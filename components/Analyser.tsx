@@ -203,7 +203,7 @@ export function Analyser() {
           bullets={checked.input.bullets}
           track={checked.track}
           onTrackChange={(track) => setChecked({ ...checked, track })}
-          onExample={sampleFor(checked.input.posting, checked.input.bullets) ? () => runReport(undefined) : undefined}
+          onExample={!stale && sampleFor(checked.input.posting, checked.input.bullets) ? () => runReport(undefined) : undefined}
         />
       )}
 
