@@ -92,6 +92,26 @@ test('a stream cut after two rows keeps the rows and offers retry', async ({ pag
   await expect(page.getByRole('main').getByRole('alert')).toBeHidden()
 })
 
+test('retry after clearing the key runs the keyword check and sends nothing', async ({ page }) => {
+  await mockStream(page, ROWS.slice(0, 2))
+  await fillInputs(page)
+  await page.getByRole('button', { name: 'Analyse' }).click()
+  const alert = page.getByRole('main').getByRole('alert')
+  await expect(alert).toContainText('The connection dropped after 2 rows.')
+
+  let called = false
+  await page.unroute('**/api/analyse')
+  await page.route('**/api/analyse', (route) => {
+    called = true
+    return route.abort()
+  })
+  await page.getByLabel('Anthropic API key (optional)').fill('')
+  await alert.getByRole('button', { name: 'Retry' }).click()
+
+  await expect(page.getByRole('table', { name: 'Keyword check' })).toBeVisible()
+  expect(called).toBe(false)
+})
+
 test('a 429 shows the limit message with the wait and no retry button', async ({ page }) => {
   await mockStatus(page, 429, 'Too Many Requests', { 'retry-after': '120' })
   await fillInputs(page)
@@ -124,21 +144,96 @@ test('the finished report has no detectable accessibility violations', async ({ 
   expect(results.violations).toEqual([])
 })
 
-test('with no key, the sample CV and a sample posting show the example report from the real route', async ({ page }) => {
+test('with no key, the sample CV and a sample posting get the keyword check and the example report', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Use the sample posting: Product designer' }).click()
   await page.getByRole('button', { name: 'Use the sample CV' }).click()
   await page.getByRole('button', { name: 'Analyse' }).click()
+  await expect(page.getByRole('table', { name: 'Keyword check' })).toBeVisible()
 
+  await page.getByRole('button', { name: 'See an example full report' }).click()
   await expect(page.getByRole('table', { name: 'Gap report' }).getByRole('row')).toHaveCount(13)
   await expect(page.getByText(/Example report, written in advance by Claude/)).toBeVisible()
   await expect(rowFor(page, 'Information architecture')).toContainText('Wording gap')
+  await expect(page.getByRole('table', { name: 'Keyword check' })).toHaveCount(0)
 })
 
-test('with no key, an own posting asks for a key from the real route', async ({ page }) => {
-  await fillInputs(page)
+test('editing the posting after a sample check removes the example report button', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Use the sample posting: Product designer' }).click()
+  await page.getByRole('button', { name: 'Use the sample CV' }).click()
   await page.getByRole('button', { name: 'Analyse' }).click()
-  await expect(page.getByRole('main').getByRole('alert')).toContainText('Add your Anthropic API key')
+  await expect(page.getByRole('table', { name: 'Keyword check' })).toBeVisible()
+
+  const posting = page.getByLabel('Job posting')
+  await posting.fill((await posting.inputValue()) + ' Edited.')
+
+  await expect(page.getByText('The inputs changed since this report was made.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'See an example full report' })).toHaveCount(0)
+})
+
+test('with no key, an own posting gets the keyword check and nothing is sent', async ({ page }) => {
+  let called = false
+  await page.route('**/api/analyse', (route) => {
+    called = true
+    return route.abort()
+  })
+  await page.goto('/')
+  await page.getByLabel('Job posting').fill(POSTING)
+  await page.getByRole('button', { name: 'Use the sample CV' }).click()
+  await page.getByRole('button', { name: 'Analyse' }).click()
+
+  await expect(page.getByRole('group', { name: 'Checked as a designer role' })).toBeVisible()
+  await expect(page.getByText(/This check looks for keywords/)).toBeVisible()
+  await expect(rowFor(page, 'Figma')).toContainText('Found')
+  await expect(rowFor(page, 'Working with PMs and engineers')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'See an example full report' })).toHaveCount(0)
+  expect(called).toBe(false)
+})
+
+test('switching the role reruns the keyword check with that role', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Job posting').fill(POSTING)
+  await page.getByRole('button', { name: 'Use the sample CV' }).click()
+  await page.getByRole('button', { name: 'Analyse' }).click()
+  await page.getByRole('radio', { name: 'Front-end role' }).check()
+
+  await expect(page.getByRole('group', { name: 'Checked as a front-end role' })).toBeVisible()
+  await expect(rowFor(page, 'Working with PMs and engineers')).toHaveCount(0)
+  await expect(rowFor(page, 'Figma')).toContainText('of front-end postings')
+})
+
+test('a posting for neither role asks which kind it is', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Job posting').fill(
+    'Management accountant\n\nWe are looking for a management accountant to run month-end close, prepare board packs and forecasts, keep the general ledger in order and work with budget holders across the business on spending and savings.',
+  )
+  await page.getByRole('button', { name: 'Use the sample CV' }).click()
+  await page.getByRole('button', { name: 'Analyse' }).click()
+
+  await expect(page.getByRole('group', { name: 'What kind of role is this?' })).toBeVisible()
+  await expect(page.getByRole('table', { name: 'Keyword check' })).toHaveCount(0)
+  await page.getByRole('radio', { name: 'Something else' }).check()
+  await expect(page.getByText('The free check covers design and front-end roles for now.')).toBeVisible()
+})
+
+test('editing the posting marks the keyword check stale', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Job posting').fill(POSTING)
+  await page.getByRole('button', { name: 'Use the sample CV' }).click()
+  await page.getByRole('button', { name: 'Analyse' }).click()
+  await page.getByLabel('Job posting').fill(POSTING + ' Experience with motion design is a bonus.')
+  await expect(page.getByText('The inputs changed since this report was made.')).toBeVisible()
+})
+
+test('the keyword check has no detectable accessibility violations', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Job posting').fill(POSTING)
+  await page.getByRole('button', { name: 'Use the sample CV' }).click()
+  await page.getByRole('button', { name: 'Analyse' }).click()
+  await expect(page.getByRole('table', { name: 'Keyword check' })).toBeVisible()
+  const results = await new AxeBuilder({ page }).analyze()
+  expect(results.violations).toEqual([])
 })
 
 test('a key is sent in a header and the report is not labelled as an example', async ({ page }) => {
@@ -157,4 +252,5 @@ test('a key is sent in a header and the report is not labelled as an example', a
   await expect(page.getByRole('table', { name: 'Gap report' }).getByRole('row')).toHaveCount(4)
   expect(key).toBe('sk-test')
   await expect(page.getByText(/Example report/)).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Keyword check' })).toHaveCount(0)
 })

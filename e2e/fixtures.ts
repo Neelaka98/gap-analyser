@@ -32,8 +32,11 @@ export async function mockStatus(page: Page, status: number, body: string, heade
 export const rowFor = (page: Page, requirement: string) =>
   page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: requirement, exact: true }) })
 
+// Without a key the page runs the free keyword check, so a full run needs one.
+// The route is mocked in these tests, so the key is never checked.
 export async function fillInputs(page: Page) {
   await page.goto('/')
   await page.getByLabel('Job posting').fill(POSTING)
   await page.getByRole('button', { name: 'Use the sample CV' }).click()
+  await page.getByLabel('Anthropic API key (optional)').fill('sk-test')
 }

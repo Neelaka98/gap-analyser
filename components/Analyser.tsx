@@ -4,13 +4,16 @@ import { useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import postings from '@/data/sample-postings.json'
+import { checkKeywords, detectTrack } from '@/lib/keywords'
 import { inputProblems } from '@/lib/limits'
 import { reportTitle, savedReportQuery, useSaveReport, useSetOverrides, useUser, type SavedCv } from '@/lib/queries'
 import type { AnalyseInput, Bullet, Override } from '@/lib/report'
 import { fingerprint } from '@/lib/runReport'
+import { sampleFor } from '@/lib/samples'
 import { useReport } from '@/lib/useReport'
 import { CvInput } from './CvInput'
 import { FailureNotice } from './FailureNotice'
+import { KeywordTable, TRACK_NAME, type TrackChoice } from './KeywordTable'
 import { ReportTable } from './ReportTable'
 import { SavedCvs } from './SavedCvs'
 
@@ -21,6 +24,8 @@ export function Analyser() {
   const [showProblems, setShowProblems] = useState(false)
   const [apiKey, setApiKey] = useState('')
   const [ranWithKey, setRanWithKey] = useState(false)
+  // Set while the free keyword check is showing; the full report is hidden until the next run with a key.
+  const [checked, setChecked] = useState<{ input: AnalyseInput; track: TrackChoice | null } | null>(null)
   const { report, run } = useReport()
   const { user } = useUser()
   const queryClient = useQueryClient()
@@ -92,24 +97,47 @@ export function Analyser() {
   const hasProblems = Boolean(problems.posting || problems.bullets)
   const input = { posting, bullets }
   const hasReport = report.status !== 'idle'
-  const stale = hasReport && report.status !== 'running' && report.fingerprint !== fingerprint(input)
+  const stale = checked
+    ? fingerprint(checked.input) !== fingerprint(input)
+    : hasReport && report.status !== 'running' && report.fingerprint !== fingerprint(input)
 
   function start() {
     setShowProblems(true)
     if (hasProblems) return
-    if (Object.keys(overrides).length > 0 && !window.confirm('Regenerating discards your edits to the report. Continue?')) {
+    if (!apiKey.trim()) {
+      if (!confirmDiscardEdits()) return
+      setOverrides({})
+      overridesRef.current = {}
+      setChecked({ input, track: detectTrack(posting) })
       return
     }
+    runReport(apiKey.trim())
+  }
+
+  // The keyword check hides the full report, so it discards edits to it just as a new run does.
+  function confirmDiscardEdits() {
+    return Object.keys(overrides).length === 0 || window.confirm('Regenerating discards your edits to the report. Continue?')
+  }
+
+  // Without a key the route only answers the sample CV with a sample posting, with its prewritten report.
+  function runReport(key: string | undefined) {
+    if (!confirmDiscardEdits()) return
+    setChecked(null)
     setOverrides({})
     overridesRef.current = {}
     setSavedId(null)
     setRunInput(input)
-    setRanWithKey(Boolean(apiKey.trim()))
-    run({ input, apiKey: apiKey.trim() || undefined })
+    setRanWithKey(Boolean(key))
+    run({ input, apiKey: key })
   }
 
-  const announcement =
-    report.status === 'running' && report.rows.length > 0
+  // Names the role and row count so a rerun or role switch is announced again.
+  const checkedTrack = checked?.track && checked.track !== 'other' ? checked.track : null
+  const announcement = checked
+    ? checkedTrack
+      ? `Keyword check finished as a ${TRACK_NAME[checkedTrack]} role, ${checkKeywords(checked.input.posting, checked.input.bullets, checkedTrack).rows.length} skills`
+      : 'Keyword check finished'
+    : report.status === 'running' && report.rows.length > 0
       ? `Row ${report.rows.length} of the report added`
       : report.status === 'done'
         ? `Report finished with ${report.rows.length} rows`
@@ -150,8 +178,8 @@ export function Analyser() {
       <section aria-labelledby="key-heading">
         <h2 id="key-heading">Your API key</h2>
         <p>
-          The sample CV with a sample posting shows an example report for free. To analyse your own posting or an
-          edited CV, add your own Anthropic API key. Your key pays for the report.
+          Without a key you get a free keyword check, which runs in this page. With your own Anthropic API key you get a
+          full report that judges each requirement against your CV. Your key pays for the report.
         </p>
         <label htmlFor="api-key">Anthropic API key (optional)</label>
         <input
@@ -169,7 +197,7 @@ export function Analyser() {
       </section>
       <p>
         <button type="button" onClick={start} disabled={report.status === 'running'}>
-          {hasReport ? 'Regenerate' : 'Analyse'}
+          {hasReport && !checked ? 'Regenerate' : 'Analyse'}
         </button>
       </p>
 
@@ -179,22 +207,33 @@ export function Analyser() {
 
       {stale && <p className="notice">The inputs changed since this report was made.</p>}
 
-      {report.rows.length > 0 && !ranWithKey && (
+      {checked && (
+        <KeywordTable
+          posting={checked.input.posting}
+          bullets={checked.input.bullets}
+          track={checked.track}
+          onTrackChange={(track) => setChecked({ ...checked, track })}
+          onExample={!stale && sampleFor(checked.input.posting, checked.input.bullets) ? () => runReport(undefined) : undefined}
+        />
+      )}
+
+      {!checked && report.rows.length > 0 && !ranWithKey && (
         <p className="notice">
           Example report, written in advance by Claude following this app&apos;s prompt. It is not a live run.
         </p>
       )}
 
-      {report.status === 'failed' && report.failure && (
+      {!checked && report.status === 'failed' && report.failure && (
         <FailureNotice
           failure={report.failure}
           rows={report.rows.length}
           retryAfterSeconds={report.retryAfterSeconds}
-          onRetry={start}
+          // Only the untouched sample may go to the route without a key; anything else gets the local check.
+          onRetry={() => (apiKey.trim() || sampleFor(posting, bullets) ? runReport(apiKey.trim() || undefined) : start())}
         />
       )}
 
-      {report.rows.length > 0 && (
+      {!checked && report.rows.length > 0 && (
         <ReportTable
           rows={report.rows}
           bullets={bullets}
@@ -203,12 +242,12 @@ export function Analyser() {
         />
       )}
 
-      {savedId && (
+      {!checked && savedId && (
         <p className="notice">
           <Link href={`/reports/${savedId}`}>Saved to My reports</Link>
         </p>
       )}
-      {saveReport.isError && (
+      {!checked && saveReport.isError && (
         <p className="notice" role="alert">
           {saveReport.error.message.includes('row cap')
             ? 'This report was not saved: you have 200 saved reports. Delete some in My reports to save more.'
@@ -216,9 +255,9 @@ export function Analyser() {
         </p>
       )}
 
-      {report.status === 'running' && <p>Analysing...</p>}
+      {!checked && report.status === 'running' && <p>Analysing...</p>}
 
-      {report.status === 'done' && report.dropped && report.dropped.lines + report.dropped.citations > 0 && (
+      {!checked && report.status === 'done' && report.dropped && report.dropped.lines + report.dropped.citations > 0 && (
         <p>
           Removed from this report because they could not be checked: {report.dropped.lines} rows and{' '}
           {report.dropped.citations} citations.

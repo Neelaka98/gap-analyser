@@ -1,23 +1,15 @@
 import reports from '@/data/example-reports.json'
-import sampleCv from '@/data/sample-cv.json'
-import postings from '@/data/sample-postings.json'
-import { splitBullets } from './cv'
 import { KeyRequiredError, textDeltas } from './anthropic'
 import type { Deltas } from './handler'
 import type { Bullet } from './report'
+import { sampleFor } from './samples'
 
-export const SAMPLE_POSTINGS: { id: string; title: string; text: string }[] = postings
+export { SAMPLE_POSTINGS } from './samples'
 const EXAMPLE_REPORTS: Record<string, unknown[]> = reports
-const SAMPLE_BULLETS = splitBullets(sampleCv.join('\n'))
 
-// The example reports cite sample bullets by id, so they only make sense for
-// the untouched sample CV and an untouched sample posting.
 export function exampleFor(posting: string, bullets: Bullet[]): unknown[] | null {
-  const sample = SAMPLE_POSTINGS.find((p) => p.text.trim() === posting.trim())
-  const sameCv =
-    bullets.length === SAMPLE_BULLETS.length &&
-    bullets.every((b, i) => b.id === SAMPLE_BULLETS[i].id && b.text === SAMPLE_BULLETS[i].text)
-  return sample && sameCv ? (EXAMPLE_REPORTS[sample.id] ?? null) : null
+  const id = sampleFor(posting, bullets)
+  return id ? (EXAMPLE_REPORTS[id] ?? null) : null
 }
 
 // Example rows go through the same line parser and citation check as live output.

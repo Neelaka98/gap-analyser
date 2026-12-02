@@ -9,7 +9,7 @@ type Props = {
   onOverride: (rowId: string, override: Override | null) => void
 }
 
-const IMPORTANCE = { required: 'Required', preferred: 'Preferred', mentioned: 'Mentioned' } as const
+export const IMPORTANCE = { required: 'Required', preferred: 'Preferred', mentioned: 'Mentioned' } as const
 
 export function ReportTable({ rows, bullets, overrides, onOverride }: Props) {
   const textOf = new Map(bullets.map((b) => [b.id, b.text]))
