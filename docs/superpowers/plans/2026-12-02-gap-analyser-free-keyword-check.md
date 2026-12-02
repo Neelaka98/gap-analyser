@@ -389,12 +389,29 @@ test('other terms stop at 15', () => {
   const terms = otherTerms(`Product designer\nWe use ${names.join(', ')} and more.`, [])
   expect(terms.map((t) => t.term)).toEqual(names.slice(0, 15))
 })
+
+test('other terms stay fast on long whitespace runs before many terms', () => {
+  const posting = ['Product designer', ' '.repeat(3000), 'Tools include Miro', '\n'.repeat(3000), 'We use Jira, '.repeat(500)].join('\n')
+  expect(posting.length).toBeLessThan(15000)
+  const start = performance.now()
+  const terms = otherTerms(posting, [bullet('b1', 'Ran workshops in Miro')])
+  expect(performance.now() - start).toBeLessThan(200)
+  expect(terms).toEqual([
+    { term: 'Miro', bulletIds: ['b1'] },
+    { term: 'Jira', bulletIds: [] },
+  ])
+})
+
+test('other terms escape + in names such as C++', () => {
+  const terms = otherTerms('Product designer\nYou will also write C++ daily.', [bullet('b1', 'Wrote C++ tools'), bullet('b2', 'Wrote C tools')])
+  expect(terms).toEqual([{ term: 'C++', bulletIds: ['b1'] }])
+})
 ```
 
 - [ ] **Step 2: Run them and see them fail**
 
 Run: `pnpm vitest run lib/keywords.test.ts`
-Expected: FAIL in the three new tests, because `otherTerms` is not exported yet.
+Expected: FAIL in the five new tests, because `otherTerms` is not exported yet.
 
 - [ ] **Step 3: Implement**
 
@@ -425,6 +442,31 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const WORD = String.raw`[A-Z](?:[A-Za-z0-9+#]|\.(?=[A-Za-z0-9])){2,}`
 const TERM = new RegExp(String.raw`\b${WORD}(?:[ \t]+${WORD})*`, 'g')
 
+// Looks only at the characters just before the term. A regex over the whole prefix goes quadratic on long whitespace runs.
+function startsSentence(text: string, index: number): boolean {
+  let end = index
+  while (text[end - 1] === ' ' || text[end - 1] === '\t') end--
+  if (end === 0) return true
+  let markerStart = end
+  if ('-*•–·▪'.includes(text[end - 1])) markerStart = end - 1
+  else if ((text[end - 1] === '.' || text[end - 1] === ')') && /\d/.test(text[end - 2] ?? '')) {
+    markerStart = end - 1
+    while (/\d/.test(text[markerStart - 1] ?? '')) markerStart--
+  }
+  return endsSentence(text, end) || (markerStart !== end && endsSentence(text, markerStart))
+}
+
+// True when the text before `end` ends in sentence punctuation, a newline, or nothing at all.
+function endsSentence(text: string, end: number): boolean {
+  let i = end
+  let sawNewline = false
+  while (i > 0 && /\s/.test(text[i - 1])) {
+    if (text[i - 1] === '\n') sawNewline = true
+    i--
+  }
+  return i === 0 || sawNewline || '.!?:'.includes(text[i - 1])
+}
+
 export function otherTerms(posting: string, bullets: Bullet[]): OtherTerm[] {
   const seen = new Set<string>()
   const terms: OtherTerm[] = []
@@ -433,8 +475,7 @@ export function otherTerms(posting: string, bullets: Bullet[]): OtherTerm[] {
     const term = m[0]
     const key = term.toLowerCase()
     // Start of a line (after any list marker) or of a sentence: capitalised by grammar, not because it is a name.
-    const before = posting.slice(0, m.index).replace(/[ \t]+$/, '')
-    if (before === '' || /(\n|[.!?:])\s*([-*•–·▪]|\d+[.)])?$/.test(before)) continue
+    if (startsSentence(posting, m.index)) continue
     if (STOP.has(key) || seen.has(key)) continue
     if (RULES.some((rule) => rule.pattern.test(term))) continue
     seen.add(key)
@@ -449,7 +490,7 @@ export function otherTerms(posting: string, bullets: Bullet[]): OtherTerm[] {
 - [ ] **Step 4: Run the tests and see them pass**
 
 Run: `pnpm vitest run lib/keywords.test.ts`
-Expected: PASS, 7 tests.
+Expected: PASS, 9 tests.
 
 - [ ] **Step 5: Lint, typecheck, commit**
 
@@ -690,7 +731,7 @@ export function checkKeywords(posting: string, bullets: Bullet[], track: TrackId
 - [ ] **Step 6: Run the tests and see them pass**
 
 Run: `pnpm vitest run lib/keywords.test.ts`
-Expected: PASS, 14 tests.
+Expected: PASS, 16 tests.
 
 - [ ] **Step 7: Lint, typecheck, commit**
 

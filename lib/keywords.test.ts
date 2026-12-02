@@ -119,3 +119,20 @@ test('other terms stop at 15', () => {
   const terms = otherTerms(`Product designer\nWe use ${names.join(', ')} and more.`, [])
   expect(terms.map((t) => t.term)).toEqual(names.slice(0, 15))
 })
+
+test('other terms stay fast on long whitespace runs before many terms', () => {
+  const posting = ['Product designer', ' '.repeat(3000), 'Tools include Miro', '\n'.repeat(3000), 'We use Jira, '.repeat(500)].join('\n')
+  expect(posting.length).toBeLessThan(15000)
+  const start = performance.now()
+  const terms = otherTerms(posting, [bullet('b1', 'Ran workshops in Miro')])
+  expect(performance.now() - start).toBeLessThan(200)
+  expect(terms).toEqual([
+    { term: 'Miro', bulletIds: ['b1'] },
+    { term: 'Jira', bulletIds: [] },
+  ])
+})
+
+test('other terms escape + in names such as C++', () => {
+  const terms = otherTerms('Product designer\nYou will also write C++ daily.', [bullet('b1', 'Wrote C++ tools'), bullet('b2', 'Wrote C tools')])
+  expect(terms).toEqual([{ term: 'C++', bulletIds: ['b1'] }])
+})
