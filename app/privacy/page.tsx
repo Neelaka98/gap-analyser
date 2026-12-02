@@ -27,6 +27,7 @@ export default function PrivacyPage() {
           When you run a live report with your own API key, the posting and the CV text are sent to Anthropic to produce
           it. Example reports send nothing.
         </p>
+        <p>The free keyword check runs in your browser. Nothing from it is sent or stored.</p>
       </section>
       <section aria-labelledby="delete-heading">
         <h2 id="delete-heading">How to delete it</h2>
